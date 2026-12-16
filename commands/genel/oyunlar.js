@@ -1,265 +1,132 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ChannelType, PermissionsBitField, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
+const {
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelSelectMenuBuilder,
+  ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits,
+  SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder,
+  TextDisplayBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,
+  EmbedBuilder
+} = require('discord.js');
 const Oyun = require('../../models/Oyun');
-const { normalize, kisalt } = require('../../utils/core/yardimci');
+const ekOyunlar = require('../../utils/oyun/ekOyunlar');
+const GAMES = [
+ {key:'sayi',label:'Sayı Saymaca',emoji:'🔢',description:'Üyeler bir önceki sayının devamını sırayla yazar.'},
+ {key:'bom',label:'Bom Oyunu',emoji:'💣',description:"Üyeler beşin katlarında sayı yerine 'bom' yazar."},
+ {key:'kelime',label:'Kelime Türetme',emoji:'🔤',description:'Her kelime, önceki kelimenin son harfiyle başlar.'},
+ {key:'tuttu',label:'Tuttu / Tutmadı',emoji:'🎯',description:'Üyeler sırayla tuttu veya tutmadı mesajları paylaşır.'},
+ {key:'sayiTahmini',label:'Sayı Tahmini',emoji:'🎲',description:'Üyeler botun 1 ile 100 arasında tuttuğu sayıyı bulur.'},
+ {key:'hizliYaz',label:'Hızlı Yaz',emoji:'⚡',description:'Görseldeki kelimeyi 10 saniye içinde ilk yazan kazanır.'},
+ {key:'adamAsmaca',label:'Adam Asmaca',emoji:'🪢',description:'Gizli kelime harf tahminleriyle ortaya çıkarılır.'}
+];
+const MAP=new Map(GAMES.map(g=>[g.key,g]));
+const COLORS={sayi:0x3498db,kelime:0xe67e22,bom:0xed4245,tuttu:0xeb459e,sayiTahmini:0xf0b232,hizliYaz:0x26d9ff,adamAsmaca:0x9b7bff};
+const V2=MessageFlags.IsComponentsV2;
+const sep=()=>new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small);
+const txt=s=>new TextDisplayBuilder().setContent(s);
+const cid=(sid,a)=>'claygames:'+sid+':'+a;
+const parse=(s,sid)=>s?.startsWith('claygames:'+sid+':')?s.slice(('claygames:'+sid+':').length):null;
+const channelOk=c=>c&&[ChannelType.GuildText,ChannelType.GuildAnnouncement].includes(c.type);
+const chLabel=(guild,id)=>id?(guild.channels.cache.has(id)?'<#'+id+'>':'Kanal bulunamadı'):'Ayarlanmadı';
 
-// 1. ANA MENÜ EMBED'İ VE BUTONU
-function buildMainMenu(oyunlar, tr) {
-  const sayiOyun = oyunlar.find(o => o.type === 'sayi');
-  const kelimeOyun = oyunlar.find(o => o.type === 'kelime');
-  const digerler = ['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].map(type => ({ type, kayit: oyunlar.find(o => o.type === type) }));
-
-  const embed = new EmbedBuilder()
-    .setColor('#9B59B6')
-    .setTitle(tr('gen_oy_title'))
-    .setDescription(tr('gen_oy_desc', {
-      sayi: sayiOyun ? `<#${sayiOyun.channelId}>` : tr('gen_oy_not_set'),
-      kelime: kelimeOyun ? `<#${kelimeOyun.channelId}>` : tr('gen_oy_not_set'),
-    }))
-    .addFields({ name: tr.dil === 'en' ? 'Other games' : 'Diğer oyunlar', value: digerler.map(x => `${x.kayit ? '🟢' : '⚪'} **${({bom:tr.dil==='en'?'Bomb Game':'Bom Oyunu',tuttu:'Tuttu / Tutmadı',sayiTahmini:tr.dil==='en'?'Number Guessing':'Sayı Tahmini',hizliYaz:tr.dil==='en'?'Quick Typing':'Hızlı Yaz',adamAsmaca:tr.dil==='en'?'Hangman':'Adam Asmaca'})[x.type]}:** ${x.kayit ? `<#${x.kayit.channelId}>` : tr('gen_oy_not_set')}`).join('\n') })
-    .setFooter({ text: tr('gen_oy_footer') });
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('oyun_ayarla_btn').setLabel(tr('gen_oy_btn_set')).setEmoji('⚙️').setStyle(ButtonStyle.Primary)
-  );
-  return { embeds: [embed], components: [row] };
+async function dashboard(guild,sid,selected='sayi',notice=''){
+ const records=await Oyun.find({guildId:guild.id}).lean(),byType=new Map(records.map(r=>[r.type,r]));
+ const game=MAP.get(selected)||GAMES[0],count=records.length;
+ const gameSelect=new StringSelectMenuBuilder().setCustomId(cid(sid,'game')).setPlaceholder('Ayarlamak istediğin oyunu seç')
+  .addOptions(GAMES.map(g=>({label:g.label,value:g.key,description:g.description,emoji:g.emoji,default:g.key===game.key})));
+ const channelSelect=new ChannelSelectMenuBuilder().setCustomId(cid(sid,'channel:'+game.key))
+  .setPlaceholder(game.label+' için kanal seç').setChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement).setMinValues(1).setMaxValues(1);
+ const summary=GAMES.map(g=>{const r=byType.get(g.key);return (r?'🟢':'⚪')+' '+g.emoji+' **'+g.label+':** '+chLabel(guild,r?.channelId);});
+ const c=new ContainerBuilder().setAccentColor(count?0x57f287:0x5865f2)
+  .addTextDisplayComponents(txt(['## 🎮 Oyun Sistemleri','Yedi oyun kanalını tek panelden kurabilir, değiştirebilir veya kaldırabilirsin.','-# Değişiklikler kaydedildiği anda uygulanır; botu yeniden başlatman gerekmez.'].join('\n')))
+  .addSeparatorComponents(sep())
+  .addTextDisplayComponents(txt(['### Sistem Özeti','**Kurulu oyun:** '+String.fromCharCode(96)+count+'/'+GAMES.length+String.fromCharCode(96),'',...summary].join('\n')))
+  .addSeparatorComponents(sep())
+  .addTextDisplayComponents(txt(['### '+game.emoji+' '+game.label,game.description,'**Mevcut kanal:** '+chLabel(guild,byType.get(game.key)?.channelId),'-# Önce oyun türünü, ardından kanalını seç. Kanal listesi yerine Kanal Ara butonunu da kullanabilirsin.',notice?'> '+notice:''].filter(Boolean).join('\n')))
+  .addActionRowComponents(new ActionRowBuilder().addComponents(gameSelect))
+  .addActionRowComponents(new ActionRowBuilder().addComponents(channelSelect))
+  .addSeparatorComponents(sep())
+  .addActionRowComponents(new ActionRowBuilder().addComponents(
+   new ButtonBuilder().setCustomId(cid(sid,'search:'+game.key)).setLabel('Kanal Ara').setEmoji('🔎').setStyle(ButtonStyle.Secondary),
+   new ButtonBuilder().setCustomId(cid(sid,'list')).setLabel('Ayarları Listele').setEmoji('📋').setStyle(ButtonStyle.Primary),
+   new ButtonBuilder().setCustomId(cid(sid,'reset')).setLabel('Tümünü Sıfırla').setEmoji('🗑️').setStyle(ButtonStyle.Danger).setDisabled(!count)
+  ))
+  .addTextDisplayComponents(txt('-# Bu panel 10 dakika boyunca yalnızca komutu kullanan yönetici tarafından kullanılabilir.'));
+ return {components:[c],flags:V2,allowedMentions:{parse:[]}};
 }
-
-// 2. OYUN SEÇME MENÜSÜ EMBED'İ VE MENÜSÜ
-function buildOyunSecMenu(tr) {
-  const embed = new EmbedBuilder()
-    .setColor('#F1C40F')
-    .setTitle(tr('gen_oy_pick_title'))
-    .setDescription(tr('gen_oy_pick_desc'));
-
-  const row = new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('oyun_sec')
-      .setPlaceholder(tr('gen_oy_pick_ph'))
-      .addOptions([
-        new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_sayi')).setEmoji('🔢').setValue('sayi'),
-        new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_kelime')).setEmoji('📝').setValue('kelime'),
-        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Bomb Game' : 'Bom Oyunu').setEmoji('💣').setValue('bom'),
-        new StringSelectMenuOptionBuilder().setLabel('Tuttu / Tutmadı').setEmoji('🎯').setValue('tuttu'),
-        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Number Guessing' : 'Sayı Tahmini').setEmoji('🎲').setValue('sayiTahmini'),
-        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Quick Typing' : 'Hızlı Yaz').setEmoji('⚡').setValue('hizliYaz'),
-        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Hangman' : 'Adam Asmaca').setEmoji('🪢').setValue('adamAsmaca')
-      ])
-  );
-  const geriRow = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('oyun_ana_menu_don').setLabel(tr('gen_oy_btn_back')).setStyle(ButtonStyle.Secondary)
-  );
-  return { embeds: [embed], components: [row, geriRow] };
+async function listPayload(guild,sid){
+ const records=await Oyun.find({guildId:guild.id}).lean();
+ const lines=records.length?records.map((r,i)=>(i+1)+'. '+(MAP.get(r.type)?.emoji||'🎮')+' **'+(MAP.get(r.type)?.label||r.type)+'** — '+chLabel(guild,r.channelId)):['Bu sunucuda ayarlanmış oyun yok.'];
+ const c=new ContainerBuilder().setAccentColor(0x2b9eb3).addTextDisplayComponents(txt(['## 📋 Kurulu Oyunlar',...lines].join('\n')))
+  .addSeparatorComponents(sep()).addActionRowComponents(new ActionRowBuilder().addComponents(
+   new ButtonBuilder().setCustomId(cid(sid,'dashboard')).setLabel('Panele Dön').setEmoji('↩️').setStyle(ButtonStyle.Primary),
+   new ButtonBuilder().setCustomId(cid(sid,'reset')).setLabel('Tümünü Sıfırla').setEmoji('🗑️').setStyle(ButtonStyle.Danger).setDisabled(!records.length)
+  ));
+ return {components:[c],flags:V2,allowedMentions:{parse:[]}};
 }
-
-// 3. KANAL SEÇME MENÜSÜ (listeden seçme + Kanal Ara + Kanal Ayarını Kaldır)
-const KANAL_LIMITI = 25; // Discord seçim menüsü en fazla 25 seçenek alır
-const oyunAdi = (tur, tr) => ({ sayi: tr('gen_oy_name_sayi'), kelime: tr('gen_oy_name_kelime'), bom: tr.dil === 'en' ? 'Bomb Game' : 'Bom Oyunu', tuttu: 'Tuttu / Tutmadı', sayiTahmini: tr.dil === 'en' ? 'Number Guessing' : 'Sayı Tahmini', hizliYaz: tr.dil === 'en' ? 'Quick Typing' : 'Hızlı Yaz', adamAsmaca: tr.dil === 'en' ? 'Hangman' : 'Adam Asmaca' })[tur] || tur;
-
-const metinKanallari = (guild) =>
-  [...guild.channels.cache.filter((c) => c.type === ChannelType.GuildText).values()].sort((a, b) => a.rawPosition - b.rawPosition);
-
-// Arama: kanal adı (boşluk/tire fark etmez), kanal ID'si veya #kanal etiketi
-const sade = (t) => normalize(t).replace(/[\s_-]+/g, '');
-function kanalBul(guild, sorgu) {
-  const tum = metinKanallari(guild);
-  const id = (sorgu.match(/^<#(\d+)>$/) || [])[1] || (/^\d{15,25}$/.test(sorgu) ? sorgu : null);
-  if (id) return tum.filter((c) => c.id === id);
-  const aranan = sade(sorgu);
-  return tum.filter((c) => sade(c.name).includes(aranan));
+function searchPayload(guild,sid,tur,query){
+ const q=String(query||'').trim().toLocaleLowerCase('tr-TR'),idMatch=(q.match(/^<#(\d+)>$/)||[])[1]||(/^\d{15,25}$/.test(q)?q:null);
+ const all=[...guild.channels.cache.values()].filter(channelOk);
+ const found=all.filter(c=>idMatch?c.id===idMatch:c.name.toLocaleLowerCase('tr-TR').includes(q)).slice(0,25);
+ const c=new ContainerBuilder().setAccentColor(COLORS[tur]||0x5865f2).addTextDisplayComponents(txt([
+  '## 🔎 Kanal Arama Sonuçları',found.length?String.fromCharCode(96)+query+String.fromCharCode(96)+' için **'+found.length+'** kanal bulundu. Aşağıdan seç.':String.fromCharCode(96)+query+String.fromCharCode(96)+' için kanal bulunamadı.',
+  '-# 25’ten fazla eşleşme varsa aramanı biraz daha daralt.'
+ ].join('\n')));
+ if(found.length)c.addActionRowComponents(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(cid(sid,'found:'+tur)).setPlaceholder('Bulunan kanalı seç')
+  .addOptions(found.map(ch=>({label:ch.name.slice(0,100),value:ch.id,description:'#'+ch.name})))));
+ c.addActionRowComponents(new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId(cid(sid,'search:'+tur)).setLabel('Yeniden Ara').setEmoji('🔎').setStyle(ButtonStyle.Secondary),
+  new ButtonBuilder().setCustomId(cid(sid,'dashboard')).setLabel('Panele Dön').setStyle(ButtonStyle.Primary)
+ ));
+ return {components:[c],flags:V2,allowedMentions:{parse:[]}};
 }
-
-const kanalSecimi = (tur, kanallar, placeholder) =>
-  new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId(`kanal_sec_${tur}`)
-      .setPlaceholder(placeholder)
-      .addOptions(kanallar.slice(0, KANAL_LIMITI).map((c) => new StringSelectMenuOptionBuilder().setLabel(kisalt(c.name, 100)).setValue(c.id)))
-  );
-
-function buildKanalSecMenu(guild, tur, tr) {
-  const hepsi = metinKanallari(guild);
-  const liste = hepsi.slice(0, KANAL_LIMITI);
-
-  let aciklama = tr('gen_oy_ch_desc', { oyun: oyunAdi(tur, tr) });
-  if (hepsi.length > liste.length) {
-    aciklama += tr('gen_oy_ch_more', { n: liste.length, total: hepsi.length });
+async function assign(guild,channel,type){
+ if(!MAP.has(type)||!channelOk(channel))throw new Error('Geçersiz oyun veya kanal.');
+ const occupied=await Oyun.findOne({guildId:guild.id,channelId:channel.id});
+ if(occupied&&occupied.type!==type)throw new Error('Bu kanal başka bir oyun için kullanılıyor.');
+ const data={guildId:guild.id,type,channelId:channel.id,state:{}};
+ if(type==='sayi')data.sayi={mevcutSayi:1,sonKullaniciId:null};
+ if(type==='kelime')data.kelime={sonKelime:'elma',sonKullaniciId:null,kullanilanKelimeler:['elma'],sayac:0};
+ const saved=await Oyun.findOneAndUpdate({guildId:guild.id,type},{$set:data},{upsert:true,new:true,setDefaultsOnInsert:true});
+ if(['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].includes(type))await ekOyunlar.kurulumBaslat(channel,saved,Object.assign((k)=>k,{dil:'tr'}));
+ else await channel.send({embeds:[new EmbedBuilder().setColor(COLORS[type]).setTitle(type==='sayi'?'🔢 Sayı Saymaca':'🔤 Kelime Türetme').setDescription(type==='sayi'?'Oyun bu kanalda başlatıldı. İlk sayı: **1**':'Oyun bu kanalda başlatıldı. İlk kelime: **ELMA** — devam harfi: **A**')]});
+}
+module.exports.run=async(client,message)=>{
+ if(!message.member?.permissions?.has(PermissionFlagsBits.Administrator))return message.reply('❌ Bu komutu kullanmak için Yönetici yetkisi gerekiyor.');
+ const sid=message.id;let selected='sayi';
+ const msg=await message.reply(await dashboard(message.guild,sid,selected));
+ const collector=msg.createMessageComponentCollector({time:10*60*1000});
+ collector.on('collect',async i=>{
+  try{
+   const a=parse(i.customId,sid);if(!a)return;
+   if(i.user.id!==message.author.id)return i.reply({content:'Bu paneli yalnızca komutu kullanan kişi kullanabilir.',flags:64});
+   if(a==='list')return i.update(await listPayload(message.guild,sid));
+   if(a==='dashboard')return i.update(await dashboard(message.guild,sid,selected));
+   if(a==='game'){selected=i.values[0];return i.update(await dashboard(message.guild,sid,selected));}
+   if(a==='reset'){
+    const n=await Oyun.countDocuments({guildId:message.guild.id});
+    const c=new ContainerBuilder().setAccentColor(0xed4245).addTextDisplayComponents(txt(['## ⚠️ Tüm Oyun Ayarlarını Sıfırla','Kayıtlı **'+n+'** oyun-kanal eşleşmesinin tamamı kaldırılacak.','-# Oyun mesajları ve geçmiş ilerleme mesajları silinmez.'].join('\n')))
+     .addActionRowComponents(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(cid(sid,'confirm-reset')).setLabel('Evet, tümünü sıfırla').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId(cid(sid,'dashboard')).setLabel('Vazgeç').setStyle(ButtonStyle.Secondary)));
+    return i.update({components:[c],flags:V2});
+   }
+   if(a==='confirm-reset'){await Oyun.deleteMany({guildId:message.guild.id});selected='sayi';return i.update(await dashboard(message.guild,sid,selected,'Tüm oyun ayarları sıfırlandı.'));}
+   if(a.startsWith('channel:')||a.startsWith('found:')){
+    const type=a.split(':')[1],channel=message.guild.channels.cache.get(i.values[0]);
+    await i.deferUpdate();await assign(message.guild,channel,type);selected=type;
+    return msg.edit(await dashboard(message.guild,sid,selected,'Oyun kanalı kaydedildi ve oyun başlatıldı.'));
+   }
+   if(a.startsWith('search:')){
+    const type=a.split(':')[1],modalId=cid(sid,'modal:'+type+':'+i.id);
+    const modal=new ModalBuilder().setCustomId(modalId).setTitle('Kanal Ara').addComponents(new ActionRowBuilder().addComponents(
+     new TextInputBuilder().setCustomId('query').setLabel('Kanal adı, #kanal veya kanal ID’si').setPlaceholder('Örn: oyun-sohbet veya kanal ID’si').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(100)));
+    await i.showModal(modal);
+    const submitted=await i.awaitModalSubmit({time:60000,filter:x=>x.customId===modalId&&x.user.id===message.author.id}).catch(()=>null);
+    if(!submitted)return;
+    return submitted.update(searchPayload(message.guild,sid,type,submitted.fields.getTextInputValue('query').trim()));
+   }
+  }catch(error){
+   console.error('[OYUN MENÜSÜ]',error);
+   const payload={content:'❌ İşlem tamamlanamadı: '+String(error.message||error).slice(0,250),flags:64};
+   if(i.deferred||i.replied)await i.followUp(payload).catch(()=>{});else await i.reply(payload).catch(()=>{});
   }
-
-  const embed = new EmbedBuilder().setColor(({sayi:'#3498DB',kelime:'#E67E22',bom:'#ED4245',tuttu:'#EB459E',sayiTahmini:'#F0B232',hizliYaz:'#26D9FF',adamAsmaca:'#9B7BFF'})[tur] || '#5865F2').setTitle(tr('gen_oy_ch_title')).setDescription(aciklama);
-  const butonlar = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`oyun_kanal_ara_${tur}`).setLabel(tr('gen_oy_btn_search')).setEmoji('🔍').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(`oyun_kanal_kaldir_${tur}`).setLabel(tr('gen_oy_btn_remove')).setEmoji('🗑️').setStyle(ButtonStyle.Danger),
-    new ButtonBuilder().setCustomId('oyun_ana_menu_don').setLabel(tr('gen_oy_btn_back')).setStyle(ButtonStyle.Secondary)
-  );
-  return { embeds: [embed], components: [kanalSecimi(tur, liste, tr('gen_oy_ch_ph')), butonlar] };
-}
-
-// 4. ARAMA SONUCU MENÜSÜ
-function buildAramaSonucMenu(sonuclar, tur, sorgu, tr) {
-  const butonlar = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`oyun_kanal_ara_${tur}`).setLabel(tr('gen_oy_btn_research')).setEmoji('🔍').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(`oyun_kanal_liste_${tur}`).setLabel(tr('gen_oy_btn_all')).setEmoji('↩️').setStyle(ButtonStyle.Primary)
-  );
-
-  if (sonuclar.length === 0) {
-    const embed = new EmbedBuilder().setColor('Red').setDescription(tr('gen_oy_none_found', { q: kisalt(sorgu, 50) }));
-    return { embeds: [embed], components: [butonlar] };
-  }
-
-  let aciklama = tr('gen_oy_found', { q: kisalt(sorgu, 50), n: sonuclar.length });
-  if (sonuclar.length > KANAL_LIMITI) aciklama += tr('gen_oy_found_cut', { n: KANAL_LIMITI });
-
-  const embed = new EmbedBuilder().setColor(({sayi:'#3498DB',kelime:'#E67E22',bom:'#ED4245',tuttu:'#EB459E',sayiTahmini:'#F0B232',hizliYaz:'#26D9FF',adamAsmaca:'#9B7BFF'})[tur] || '#5865F2').setDescription(aciklama);
-  return { embeds: [embed], components: [kanalSecimi(tur, sonuclar, tr('gen_oy_search_ph')), butonlar] };
-}
-
-module.exports.run = async (client, message, args, config) => {
-  const tr = config.t;
-  if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-    return message.reply({ embeds: [new EmbedBuilder().setColor('Red').setDescription(tr('err_admin'))] });
-  }
-
-  let oyunlar = await Oyun.find({ guildId: message.guild.id });
-  const msg = await message.reply(buildMainMenu(oyunlar, tr));
-
-  const collector = msg.createMessageComponentCollector({ time: 5 * 60 * 1000 });
-
-  collector.on('collect', async (interaction) => {
-    try {
-      if (interaction.user.id !== message.author.id) {
-        return interaction.reply({ content: tr('gen_oy_only_author'), flags: 64 });
-      }
-
-      // Butona basıldığında Embed'i ve Menüyü birlikte güncelle
-      if (interaction.isButton() && interaction.customId === 'oyun_ayarla_btn') {
-        return interaction.update(buildOyunSecMenu(tr)).catch(() => {});
-      }
-
-      // Oyun seçildiğinde -> kanal listesi
-      if (interaction.isStringSelectMenu() && interaction.customId === 'oyun_sec') {
-        if (metinKanallari(message.guild).length === 0) {
-          return interaction.reply({ content: tr('gen_oy_no_text'), flags: 64 });
-        }
-        return interaction.update(buildKanalSecMenu(message.guild, interaction.values[0], tr)).catch(() => {});
-      }
-
-      // Arama sonucundan "Tüm Kanallara Dön"
-      if (interaction.isButton() && interaction.customId.startsWith('oyun_kanal_liste_')) {
-        const tur = interaction.customId.replace('oyun_kanal_liste_', '');
-        return interaction.update(buildKanalSecMenu(message.guild, tur, tr)).catch(() => {});
-      }
-
-      // "Kanal Ara" / "Yeniden Ara" -> ad ya da ID yazılan form
-      if (interaction.isButton() && interaction.customId.startsWith('oyun_kanal_ara_')) {
-        const tur = interaction.customId.replace('oyun_kanal_ara_', '');
-        const modalId = `oyun_arama_modal_${tur}_${interaction.id}`;
-
-        const modal = new ModalBuilder().setCustomId(modalId).setTitle(tr('gen_oy_modal_title')).addComponents(
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId('sorgu')
-              .setLabel(tr('gen_oy_modal_label'))
-              .setPlaceholder(tr('gen_oy_modal_ph'))
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-              .setMaxLength(100)
-          )
-        );
-        await interaction.showModal(modal);
-
-        const gonderilen = await interaction
-          .awaitModalSubmit({ time: 60000, filter: (i) => i.customId === modalId && i.user.id === message.author.id })
-          .catch(() => null); // süre dolduysa sessizce çık
-        if (!gonderilen) return;
-
-        const sorgu = gonderilen.fields.getTextInputValue('sorgu').trim();
-        const cevap = buildAramaSonucMenu(kanalBul(message.guild, sorgu), tur, sorgu, tr);
-        return gonderilen.isFromMessage()
-          ? gonderilen.update(cevap).catch(() => {})
-          : gonderilen.reply({ ...cevap, flags: 64 }).catch(() => {});
-      }
-
-      // "Kanal Ayarını Kaldır"
-      if (interaction.isButton() && interaction.customId.startsWith('oyun_kanal_kaldir_')) {
-        const tur = interaction.customId.replace('oyun_kanal_kaldir_', '');
-        const silinen = await Oyun.findOneAndDelete({ guildId: message.guild.id, type: tur });
-
-        oyunlar = await Oyun.find({ guildId: message.guild.id });
-        await interaction.update(buildMainMenu(oyunlar, tr)).catch(() => {});
-        return interaction.followUp({
-          content: silinen
-            ? tr('gen_oy_removed', { oyun: oyunAdi(tur, tr), kanal: silinen.channelId })
-            : tr('gen_oy_removed_none', { oyun: oyunAdi(tur, tr) }),
-          flags: 64,
-        }).catch(() => {});
-      }
-
-      // Kanal seçildiğinde (hem listeden hem arama sonucundan)
-      if (interaction.isStringSelectMenu() && interaction.customId.startsWith('kanal_sec_')) {
-        const secilenKanal = message.guild.channels.cache.get(interaction.values[0]);
-        const tur = interaction.customId.replace('kanal_sec_', '');
-
-        if (!secilenKanal) return interaction.reply({ content: tr('gen_oy_ch_missing'), flags: 64 });
-
-        // Aynı kanal başka bir oyun için kullanılıyorsa engelle (aynı oyunun kanalını yenilemek serbest)
-        const mevcut = await Oyun.findOne({ guildId: message.guild.id, channelId: secilenKanal.id });
-        if (mevcut && mevcut.type !== tur) {
-          return interaction.reply({ content: tr('gen_oy_ch_taken', { kanal: secilenKanal }), flags: 64 });
-        }
-
-        // Veritabanına kaydet (oyun baştan başlar)
-        const ilkKelime = 'elma';
-        await Oyun.findOneAndUpdate(
-          { guildId: message.guild.id, type: tur },
-          {
-            channelId: secilenKanal.id,
-            sayi: { mevcutSayi: 1, sonKullaniciId: null },
-            kelime: { sonKelime: ilkKelime, sonKullaniciId: null, kullanilanKelimeler: [ilkKelime] },
-            state: {}
-          },
-          { upsert: true, new: true }
-        );
-
-        oyunlar = await Oyun.find({ guildId: message.guild.id });
-        await interaction.update(buildMainMenu(oyunlar, tr)).catch(() => {});
-
-        // Oyun kanalına "sistem kuruldu" mesajı gönder (buton yok, sadece bilgi)
-        let gonderildi = true;
-        if (['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].includes(tur)) {
-          const ekOyunlar = require('../../utils/oyun/ekOyunlar');
-          await ekOyunlar.kurulumBaslat(secilenKanal, await Oyun.findOne({ guildId: message.guild.id, type: tur }), tr).catch(err => { console.error('[OYUN KURULUM]', err); gonderildi = false; });
-        } else {
-          const baslangic = new EmbedBuilder().setColor(tur === 'sayi' ? '#3498DB' : '#E67E22');
-          if (tur === 'sayi') baslangic.setTitle(tr('gen_oy_start_sayi_t')).setDescription(tr('gen_oy_start_sayi_d', { kanal: `${secilenKanal}` }));
-          else baslangic.setTitle(tr('gen_oy_start_kelime_t')).setDescription(tr('gen_oy_start_kelime_d', { kanal: `${secilenKanal}`, kelime: ilkKelime, harf: ilkKelime.slice(-1).toLocaleUpperCase('tr-TR') }));
-          gonderildi = await secilenKanal.send({ embeds: [baslangic] }).then(() => true).catch(() => false);
-        }
-        const mesajUyari = gonderildi ? '' : tr('gen_oy_send_fail', { kanal: `${secilenKanal}` });
-
-        // Botun bu kanalda eksik yetkisi varsa haber ver (hatalı mesajları silebilmesi için gerekli)
-        const izin = secilenKanal.permissionsFor(message.guild.members.me);
-        const eksikler = ['ViewChannel', 'SendMessages', 'AddReactions', 'ManageMessages']
-          .filter((bayrak) => !izin?.has(PermissionsBitField.Flags[bayrak]))
-          .map((bayrak) => tr(`gen_oy_perm_${bayrak}`));
-        const uyari = eksikler.length ? tr('gen_oy_perm_warn', { liste: eksikler.join(', ') }) : '';
-
-        return interaction.followUp({ content: tr('gen_oy_setup_ok', { oyun: oyunAdi(tur, tr), kanal: `${secilenKanal}`, mesaj: mesajUyari, uyari }), flags: 64 }).catch(() => {});
-      }
-
-      // İptal / Geri Dön
-      if (interaction.isButton() && interaction.customId === 'oyun_ana_menu_don') {
-        return interaction.update(buildMainMenu(oyunlar, tr)).catch(() => {});
-      }
-
-    } catch (error) {
-      console.error("Oyun menü hatası:", error);
-    }
-  });
-
-  collector.on('end', async () => {
-    const disabledRow = new ActionRowBuilder().addComponents(
-       new ButtonBuilder().setCustomId('zaman_asimi').setLabel(tr('gen_oy_expired')).setStyle(ButtonStyle.Secondary).setDisabled(true)
-    );
-    await msg.edit({ components: [disabledRow] }).catch(() => {});
-  });
+ });
 };
