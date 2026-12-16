@@ -6,6 +6,7 @@ const { normalize, kisalt } = require('../../utils/core/yardimci');
 function buildMainMenu(oyunlar, tr) {
   const sayiOyun = oyunlar.find(o => o.type === 'sayi');
   const kelimeOyun = oyunlar.find(o => o.type === 'kelime');
+  const digerler = ['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].map(type => ({ type, kayit: oyunlar.find(o => o.type === type) }));
 
   const embed = new EmbedBuilder()
     .setColor('#9B59B6')
@@ -14,6 +15,7 @@ function buildMainMenu(oyunlar, tr) {
       sayi: sayiOyun ? `<#${sayiOyun.channelId}>` : tr('gen_oy_not_set'),
       kelime: kelimeOyun ? `<#${kelimeOyun.channelId}>` : tr('gen_oy_not_set'),
     }))
+    .addFields({ name: 'Diğer oyunlar', value: digerler.map(x => `${x.kayit ? '🟢' : '⚪'} **${({bom:'Bom Oyunu',tuttu:'Tuttu / Tutmadı',sayiTahmini:'Sayı Tahmini',hizliYaz:'Hızlı Yaz',adamAsmaca:'Adam Asmaca'})[x.type]}:** ${x.kayit ? `<#${x.kayit.channelId}>` : tr('gen_oy_not_set')}`).join('\n') })
     .setFooter({ text: tr('gen_oy_footer') });
 
   const row = new ActionRowBuilder().addComponents(
@@ -35,7 +37,12 @@ function buildOyunSecMenu(tr) {
       .setPlaceholder(tr('gen_oy_pick_ph'))
       .addOptions([
         new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_sayi')).setEmoji('🔢').setValue('sayi'),
-        new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_kelime')).setEmoji('📝').setValue('kelime')
+        new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_kelime')).setEmoji('📝').setValue('kelime'),
+        new StringSelectMenuOptionBuilder().setLabel('Bom Oyunu').setEmoji('💣').setValue('bom'),
+        new StringSelectMenuOptionBuilder().setLabel('Tuttu / Tutmadı').setEmoji('🎯').setValue('tuttu'),
+        new StringSelectMenuOptionBuilder().setLabel('Sayı Tahmini').setEmoji('🎲').setValue('sayiTahmini'),
+        new StringSelectMenuOptionBuilder().setLabel('Hızlı Yaz').setEmoji('⚡').setValue('hizliYaz'),
+        new StringSelectMenuOptionBuilder().setLabel('Adam Asmaca').setEmoji('🪢').setValue('adamAsmaca')
       ])
   );
   const geriRow = new ActionRowBuilder().addComponents(
@@ -46,7 +53,7 @@ function buildOyunSecMenu(tr) {
 
 // 3. KANAL SEÇME MENÜSÜ (listeden seçme + Kanal Ara + Kanal Ayarını Kaldır)
 const KANAL_LIMITI = 25; // Discord seçim menüsü en fazla 25 seçenek alır
-const oyunAdi = (tur, tr) => tr(tur === 'sayi' ? 'gen_oy_name_sayi' : 'gen_oy_name_kelime');
+const oyunAdi = (tur, tr) => ({ sayi: tr('gen_oy_name_sayi'), kelime: tr('gen_oy_name_kelime'), bom: 'Bom Oyunu', tuttu: 'Tuttu / Tutmadı', sayiTahmini: 'Sayı Tahmini', hizliYaz: 'Hızlı Yaz', adamAsmaca: 'Adam Asmaca' })[tur] || tur;
 
 const metinKanallari = (guild) =>
   [...guild.channels.cache.filter((c) => c.type === ChannelType.GuildText).values()].sort((a, b) => a.rawPosition - b.rawPosition);
@@ -78,7 +85,7 @@ function buildKanalSecMenu(guild, tur, tr) {
     aciklama += tr('gen_oy_ch_more', { n: liste.length, total: hepsi.length });
   }
 
-  const embed = new EmbedBuilder().setColor(tur === 'sayi' ? '#3498DB' : '#E67E22').setTitle(tr('gen_oy_ch_title')).setDescription(aciklama);
+  const embed = new EmbedBuilder().setColor(({sayi:'#3498DB',kelime:'#E67E22',bom:'#ED4245',tuttu:'#EB459E',sayiTahmini:'#F0B232',hizliYaz:'#26D9FF',adamAsmaca:'#9B7BFF'})[tur] || '#5865F2').setTitle(tr('gen_oy_ch_title')).setDescription(aciklama);
   const butonlar = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(`oyun_kanal_ara_${tur}`).setLabel(tr('gen_oy_btn_search')).setEmoji('🔍').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId(`oyun_kanal_kaldir_${tur}`).setLabel(tr('gen_oy_btn_remove')).setEmoji('🗑️').setStyle(ButtonStyle.Danger),
@@ -207,7 +214,8 @@ module.exports.run = async (client, message, args, config) => {
           {
             channelId: secilenKanal.id,
             sayi: { mevcutSayi: 1, sonKullaniciId: null },
-            kelime: { sonKelime: ilkKelime, sonKullaniciId: null, kullanilanKelimeler: [ilkKelime] }
+            kelime: { sonKelime: ilkKelime, sonKullaniciId: null, kullanilanKelimeler: [ilkKelime] },
+            state: {}
           },
           { upsert: true, new: true }
         );
@@ -216,17 +224,16 @@ module.exports.run = async (client, message, args, config) => {
         await interaction.update(buildMainMenu(oyunlar, tr)).catch(() => {});
 
         // Oyun kanalına "sistem kuruldu" mesajı gönder (buton yok, sadece bilgi)
-        const baslangic = new EmbedBuilder().setColor(tur === 'sayi' ? '#3498DB' : '#E67E22');
-        if (tur === 'sayi') {
-          baslangic
-            .setTitle(tr('gen_oy_start_sayi_t'))
-            .setDescription(tr('gen_oy_start_sayi_d', { kanal: `${secilenKanal}` }));
+        let gonderildi = true;
+        if (['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].includes(tur)) {
+          const ekOyunlar = require('../../utils/oyun/ekOyunlar');
+          await ekOyunlar.kurulumBaslat(secilenKanal, await Oyun.findOne({ guildId: message.guild.id, type: tur }), tr).catch(err => { console.error('[OYUN KURULUM]', err); gonderildi = false; });
         } else {
-          baslangic
-            .setTitle(tr('gen_oy_start_kelime_t'))
-            .setDescription(tr('gen_oy_start_kelime_d', { kanal: `${secilenKanal}`, kelime: ilkKelime, harf: ilkKelime.slice(-1).toLocaleUpperCase('tr-TR') }));
+          const baslangic = new EmbedBuilder().setColor(tur === 'sayi' ? '#3498DB' : '#E67E22');
+          if (tur === 'sayi') baslangic.setTitle(tr('gen_oy_start_sayi_t')).setDescription(tr('gen_oy_start_sayi_d', { kanal: `${secilenKanal}` }));
+          else baslangic.setTitle(tr('gen_oy_start_kelime_t')).setDescription(tr('gen_oy_start_kelime_d', { kanal: `${secilenKanal}`, kelime: ilkKelime, harf: ilkKelime.slice(-1).toLocaleUpperCase('tr-TR') }));
+          gonderildi = await secilenKanal.send({ embeds: [baslangic] }).then(() => true).catch(() => false);
         }
-        const gonderildi = await secilenKanal.send({ embeds: [baslangic] }).then(() => true).catch(() => false);
         const mesajUyari = gonderildi ? '' : tr('gen_oy_send_fail', { kanal: `${secilenKanal}` });
 
         // Botun bu kanalda eksik yetkisi varsa haber ver (hatalı mesajları silebilmesi için gerekli)
