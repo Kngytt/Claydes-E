@@ -15,7 +15,7 @@ function buildMainMenu(oyunlar, tr) {
       sayi: sayiOyun ? `<#${sayiOyun.channelId}>` : tr('gen_oy_not_set'),
       kelime: kelimeOyun ? `<#${kelimeOyun.channelId}>` : tr('gen_oy_not_set'),
     }))
-    .addFields({ name: 'Diğer oyunlar', value: digerler.map(x => `${x.kayit ? '🟢' : '⚪'} **${({bom:'Bom Oyunu',tuttu:'Tuttu / Tutmadı',sayiTahmini:'Sayı Tahmini',hizliYaz:'Hızlı Yaz',adamAsmaca:'Adam Asmaca'})[x.type]}:** ${x.kayit ? `<#${x.kayit.channelId}>` : tr('gen_oy_not_set')}`).join('\n') })
+    .addFields({ name: tr.dil === 'en' ? 'Other games' : 'Diğer oyunlar', value: digerler.map(x => `${x.kayit ? '🟢' : '⚪'} **${({bom:tr.dil==='en'?'Bomb Game':'Bom Oyunu',tuttu:'Tuttu / Tutmadı',sayiTahmini:tr.dil==='en'?'Number Guessing':'Sayı Tahmini',hizliYaz:tr.dil==='en'?'Quick Typing':'Hızlı Yaz',adamAsmaca:tr.dil==='en'?'Hangman':'Adam Asmaca'})[x.type]}:** ${x.kayit ? `<#${x.kayit.channelId}>` : tr('gen_oy_not_set')}`).join('\n') })
     .setFooter({ text: tr('gen_oy_footer') });
 
   const row = new ActionRowBuilder().addComponents(
@@ -38,11 +38,11 @@ function buildOyunSecMenu(tr) {
       .addOptions([
         new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_sayi')).setEmoji('🔢').setValue('sayi'),
         new StringSelectMenuOptionBuilder().setLabel(tr('gen_oy_name_kelime')).setEmoji('📝').setValue('kelime'),
-        new StringSelectMenuOptionBuilder().setLabel('Bom Oyunu').setEmoji('💣').setValue('bom'),
+        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Bomb Game' : 'Bom Oyunu').setEmoji('💣').setValue('bom'),
         new StringSelectMenuOptionBuilder().setLabel('Tuttu / Tutmadı').setEmoji('🎯').setValue('tuttu'),
-        new StringSelectMenuOptionBuilder().setLabel('Sayı Tahmini').setEmoji('🎲').setValue('sayiTahmini'),
-        new StringSelectMenuOptionBuilder().setLabel('Hızlı Yaz').setEmoji('⚡').setValue('hizliYaz'),
-        new StringSelectMenuOptionBuilder().setLabel('Adam Asmaca').setEmoji('🪢').setValue('adamAsmaca')
+        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Number Guessing' : 'Sayı Tahmini').setEmoji('🎲').setValue('sayiTahmini'),
+        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Quick Typing' : 'Hızlı Yaz').setEmoji('⚡').setValue('hizliYaz'),
+        new StringSelectMenuOptionBuilder().setLabel(tr.dil === 'en' ? 'Hangman' : 'Adam Asmaca').setEmoji('🪢').setValue('adamAsmaca')
       ])
   );
   const geriRow = new ActionRowBuilder().addComponents(
@@ -53,7 +53,7 @@ function buildOyunSecMenu(tr) {
 
 // 3. KANAL SEÇME MENÜSÜ (listeden seçme + Kanal Ara + Kanal Ayarını Kaldır)
 const KANAL_LIMITI = 25; // Discord seçim menüsü en fazla 25 seçenek alır
-const oyunAdi = (tur, tr) => ({ sayi: tr('gen_oy_name_sayi'), kelime: tr('gen_oy_name_kelime'), bom: 'Bom Oyunu', tuttu: 'Tuttu / Tutmadı', sayiTahmini: 'Sayı Tahmini', hizliYaz: 'Hızlı Yaz', adamAsmaca: 'Adam Asmaca' })[tur] || tur;
+const oyunAdi = (tur, tr) => ({ sayi: tr('gen_oy_name_sayi'), kelime: tr('gen_oy_name_kelime'), bom: tr.dil === 'en' ? 'Bomb Game' : 'Bom Oyunu', tuttu: 'Tuttu / Tutmadı', sayiTahmini: tr.dil === 'en' ? 'Number Guessing' : 'Sayı Tahmini', hizliYaz: tr.dil === 'en' ? 'Quick Typing' : 'Hızlı Yaz', adamAsmaca: tr.dil === 'en' ? 'Hangman' : 'Adam Asmaca' })[tur] || tur;
 
 const metinKanallari = (guild) =>
   [...guild.channels.cache.filter((c) => c.type === ChannelType.GuildText).values()].sort((a, b) => a.rawPosition - b.rawPosition);
@@ -109,7 +109,7 @@ function buildAramaSonucMenu(sonuclar, tur, sorgu, tr) {
   let aciklama = tr('gen_oy_found', { q: kisalt(sorgu, 50), n: sonuclar.length });
   if (sonuclar.length > KANAL_LIMITI) aciklama += tr('gen_oy_found_cut', { n: KANAL_LIMITI });
 
-  const embed = new EmbedBuilder().setColor(tur === 'sayi' ? '#3498DB' : '#E67E22').setDescription(aciklama);
+  const embed = new EmbedBuilder().setColor(({sayi:'#3498DB',kelime:'#E67E22',bom:'#ED4245',tuttu:'#EB459E',sayiTahmini:'#F0B232',hizliYaz:'#26D9FF',adamAsmaca:'#9B7BFF'})[tur] || '#5865F2').setDescription(aciklama);
   return { embeds: [embed], components: [kanalSecimi(tur, sonuclar, tr('gen_oy_search_ph')), butonlar] };
 }
 
