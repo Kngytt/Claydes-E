@@ -2,9 +2,16 @@ const { AttachmentBuilder } = require('discord.js');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { kullaniciBul } = require('../../utils/core/yardimci');
 async function avatarAl(user) {
- const response=await fetch(user.displayAvatarURL({extension:'png',size:512}));
- if(!response.ok) throw new Error('Avatar indirilemedi: '+response.status);
- return loadImage(Buffer.from(await response.arrayBuffer()));
+ const url = user.displayAvatarURL({ extension: 'png', size: 512 });
+ const adaylar = [
+  url.replace('cdn.discordapp.com', 'media.micup.gg'),
+  url.replace('cdn.discordapp.com', 'cdn.micup.gg'),
+  url,
+ ];
+ for (const aday of adaylar) {
+  try { return await loadImage(aday); } catch (error) {}
+ }
+ throw new Error('Avatar Ship komutundaki Micup/CDN yöntemleriyle yüklenemedi.');
 }
 function posterOlustur(avatar,user) {
  const W=1000,H=1400,c=createCanvas(W,H),x=c.getContext('2d');
