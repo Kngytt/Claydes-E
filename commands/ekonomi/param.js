@@ -16,7 +16,7 @@ module.exports.run = async (client, message, args, config) => {
 
   const embed = new EmbedBuilder()
     .setColor('#5865F2')
-    .setAuthor({ name: tr('bal', { ad: hedef.username, coin: '' }).replace(/[:\s]+$/, ''), iconURL: hedef.displayAvatarURL() })
+    .setAuthor({ name: client.user.username + ' | ' + (config.dil === 'en' ? 'Wallet' : 'Cüzdan'), iconURL: hedef.displayAvatarURL() })
     .setDescription([
       '## 🪙 ' + (config.dil === 'en' ? 'Wallet' : 'Cüzdan'),
       config.dil === 'en' ? 'Your Claydes economy overview.' : 'Claydes ekonomi hesabının genel görünümü.',
