@@ -30,9 +30,27 @@ async function gonder(client, message, args, config, tur) {
     return message.reply({ embeds: [hataEmbed(tr('err_money', { coin: eko.sayi(k.coin) }) + `\n(${item.emoji} ${eko.sayi(item.fiyat)} 🪙)`)] });
   }
 
-  await Kullanici.findOneAndUpdate({ userId: hedef.id }, { $inc: { populerlik: item.puan } }, { upsert: true, setDefaultsOnInsert: true });
-  const gonderen = await Kullanici.findOneAndUpdate({ userId: message.author.id }, { $inc: { [item.alan]: 1 } }, { returnDocument: 'after' });
-  const genel = await Istatistik.findOneAndUpdate({ anahtar: tur }, { $inc: { deger: 1 } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+  let hedefGuncellendi = false;
+  let gonderenGuncellendi = false;
+  let genelGuncellendi = false;
+  let gonderen;
+  let genel;
+  try {
+    await Kullanici.findOneAndUpdate({ userId: hedef.id }, { $inc: { populerlik: item.puan } }, { upsert: true, setDefaultsOnInsert: true });
+    hedefGuncellendi = true;
+    gonderen = await Kullanici.findOneAndUpdate({ userId: message.author.id }, { $inc: { [item.alan]: 1 } }, { returnDocument: 'after' });
+    gonderenGuncellendi = true;
+    genel = await Istatistik.findOneAndUpdate({ anahtar: tur }, { $inc: { deger: 1 } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+    genelGuncellendi = true;
+  } catch (error) {
+    // İşlem yarıda kalırsa hem coin hem de yapılan istatistik değişikliklerini geri al.
+    if (genelGuncellendi) await Istatistik.updateOne({ anahtar: tur }, { $inc: { deger: -1 } }).catch(() => {});
+    if (gonderenGuncellendi) await Kullanici.updateOne({ userId: message.author.id }, { $inc: { [item.alan]: -1 } }).catch(() => {});
+    if (hedefGuncellendi) await Kullanici.updateOne({ userId: hedef.id }, { $inc: { populerlik: -item.puan } }).catch(() => {});
+    await eko.coinEkle(message.author.id, item.fiyat).catch(() => {});
+    console.error('[POPÜLERLİK] İşlem geri alındı:', error);
+    return message.reply({ embeds: [hataEmbed(tr('ekn_mc_error'))] });
+  }
 
   const embed = new EmbedBuilder()
     .setColor('#3498DB')
