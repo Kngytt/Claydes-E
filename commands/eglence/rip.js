@@ -24,7 +24,7 @@ function ripGorseli(avatar,user) {
  const center=740;x.textAlign='center';x.fillStyle='#b8a98b';x.font='bold 22px Arial';x.fillText('A N I S I N A',center,100);
  x.fillStyle='#e8e6df';x.font='bold 125px Georgia';x.fillText('R.I.P',center,245);
  x.strokeStyle='rgba(184,169,139,.5)';x.beginPath();x.moveTo(560,295);x.lineTo(920,295);x.stroke();
- const name=(user.globalName||user.username).slice(0,22);let size=44;x.font='bold '+size+'px Arial';
+ const name=(user.username||user.globalName||'Kullanıcı').slice(0,22);let size=44;x.font='bold '+size+'px Arial';
  while(x.measureText(name).width>410&&size>24){size-=2;x.font='bold '+size+'px Arial';}
  x.fillStyle='#fff';x.fillText(name,center,370);x.fillStyle='rgba(228,224,214,.75)';x.font='22px Georgia';x.fillText('Huzur içinde uyu',center,430);
  x.fillStyle='#d6c39d';x.font='bold 36px Georgia';x.fillText('✦',center,510);x.fillStyle='rgba(228,224,214,.4)';x.font='14px Arial';x.fillText('SONSUZLUĞA UĞURLANDI',center,550);
@@ -32,6 +32,6 @@ function ripGorseli(avatar,user) {
 }
 module.exports.run=async(client,message,args)=>{
  try{const user=(await kullaniciBul(client,args[0]))||message.author,avatar=await avatarAl(user),file=new AttachmentBuilder(ripGorseli(avatar,user),{name:'rip.png'});
- return message.reply({content:user.id===message.author.id?'🪦 Kendi anısına...':'🪦 '+user+' anısına...',files:[file],allowedMentions:{users:[user.id],repliedUser:false}});
+ return message.reply({content:user.id===message.author.id?'🪦 Kendi anısına...':'🪦 <@'+user.id+'> anısına...',files:[file],allowedMentions:{users:[user.id],repliedUser:false}});
  }catch(error){console.error('[RIP]',error);return message.reply('❌ R.I.P görseli oluşturulamadı. Biraz sonra tekrar dene.');}
 };
