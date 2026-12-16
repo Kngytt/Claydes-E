@@ -15,7 +15,13 @@ module.exports.run = async (client, message, args, config) => {
 
   const dusen = await eko.coinDus(message.author.id, miktar);
   if (!dusen) return message.reply({ embeds: [hataEmbed(tr('err_money', { coin: eko.sayi(gonderenHesap.coin) }))] });
-  await eko.coinEkle(hedef.id, miktar);
+  try {
+    await eko.coinEkle(hedef.id, miktar);
+  } catch (error) {
+    await eko.coinEkle(message.author.id, miktar).catch(() => {});
+    console.error('[PARA GÖNDER] Transfer geri alındı:', error);
+    return message.reply({ embeds: [hataEmbed(tr('ekn_mc_error'))] });
+  }
 
   const not = kod(args.slice(2).join(' '), 200);
   const embed = new EmbedBuilder()
