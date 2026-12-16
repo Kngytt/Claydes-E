@@ -371,11 +371,15 @@ module.exports = {
     if (!id) return; // buton/menü/form değilse çık
 
     // Sadece bu dosyanın ilgilendiği etkileşimler (yardım ve oyunlar menüleri kendi collector'larında işleniyor)
-    const bizim = id.startsWith('botlist_') || id.startsWith('rolal_') || id.startsWith('otorol_') || id.startsWith('reddet_sebep_') || id.startsWith('claydes_hizli_');
+    const bizim = id.startsWith('botlist_') || id.startsWith('rolal_') || id.startsWith('otorol_') || id.startsWith('reddet_sebep_') || id.startsWith('claydes_hizli_') || id.startsWith('claydes_hangman_');
     if (!bizim) return;
 
     try {
-      if (interaction.isButton() && id.startsWith('claydes_hizli_')) return await ekOyunlar.hizliButon(interaction);
+      if (interaction.isButton() && (id.startsWith('claydes_hizli_') || id.startsWith('claydes_hangman_'))) {
+        const oyunDili = await dilAl(interaction.guildId);
+        if (id.startsWith('claydes_hizli_')) return await ekOyunlar.hizliButon(interaction, oyunDili);
+        return await ekOyunlar.adamAsmacaButon(interaction, oyunDili);
+      }
       if (interaction.isButton()) {
         if (id.startsWith('botlist_')) return await botlistButon(client, interaction, config);
         if (id.startsWith('rolal_')) return await rolAl(interaction);
