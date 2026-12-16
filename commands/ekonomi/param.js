@@ -32,7 +32,7 @@ module.exports.run = async (client, message, args, config) => {
       { name: config.dil === 'en' ? 'Experience' : 'Deneyim', value: cubuk + ' **' + oran + '%**\n' + eko.sayi(mevcutXp) + ' / ' + eko.sayi(gerekenXp) + ' XP', inline: false }
     )
     .setThumbnail(hedef.displayAvatarURL())
-    .setFooter({ text: config.dil === 'en' ? 'Use C!hesap-bilgi to view your full profile card.' : 'Tam profil kartın için C!hesap-bilgi komutunu kullan.' });
+    .setFooter({ text: config.dil === 'en' ? 'Use ' + config.prefix + 'hesap-bilgi to view your full profile card.' : 'Tam profil kartın için ' + config.prefix + 'hesap-bilgi komutunu kullan.' });
 
   return message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });
 };
