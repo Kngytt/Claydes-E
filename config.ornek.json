@@ -1,0 +1,28 @@
+{
+  "prefix": "C!",
+  "ownerIds": [
+    "SENIN_KULLANICI_ID_N"
+  ],
+  "premium": {
+    "link": "https://satin-alma-sayfan.example",
+    "planlar": [
+      {
+        "ad": "1 Haftalık Üyelik",
+        "fiyat": "5 TL"
+      },
+      {
+        "ad": "1 Aylık Üyelik",
+        "fiyat": "15 TL",
+        "eski": "20 TL"
+      },
+      {
+        "ad": "3 Aylık Üyelik",
+        "fiyat": "40 TL",
+        "eski": "60 TL"
+      }
+    ]
+  },
+  "oy": {
+    "link": ""
+  }
+}
