@@ -23,7 +23,7 @@ function posterOlustur(avatar,user) {
  const ratio=Math.max(pw/avatar.width,ph/avatar.height),dw=avatar.width*ratio,dh=avatar.height*ratio;
  x.filter='sepia(65%) contrast(115%) grayscale(35%)';x.drawImage(avatar,px+(pw-dw)/2,py+(ph-dh)/2,dw,dh);x.restore();
  x.strokeStyle='#4a2d20';x.lineWidth=8;x.strokeRect(px,py,pw,ph);
- const name=(user.globalName||user.username).toLocaleUpperCase('tr-TR').slice(0,26);let size=62;x.font='bold '+size+'px Georgia';
+ const name=(user.username||user.globalName||'Kullanıcı').toLocaleUpperCase('tr-TR').slice(0,26);let size=62;x.font='bold '+size+'px Georgia';
  while(x.measureText(name).width>790&&size>26){size-=2;x.font='bold '+size+'px Georgia';}
  x.fillStyle='#3b2419';x.fillText(name,W/2,1125);x.fillStyle='#7d2c1b';x.font='bold 74px Georgia';x.fillText('$1,000,000 ÖDÜL',W/2,1235);
  x.fillStyle='#3b2419';x.font='bold 30px Georgia';x.fillText('YAKALAYANA NAKİT ÖDÜL',W/2,1290);
@@ -31,6 +31,6 @@ function posterOlustur(avatar,user) {
 }
 module.exports.run=async(client,message,args)=>{
  try{const user=(await kullaniciBul(client,args[0]))||message.author,avatar=await avatarAl(user),file=new AttachmentBuilder(posterOlustur(avatar,user),{name:'wanted.png'});
- return message.reply({content:user.id===message.author.id?'🤠 Aranıyorsun!':'🤠 '+user+' arananlar listesinde!',files:[file],allowedMentions:{users:[user.id],repliedUser:false}});
+ return message.reply({content:user.id===message.author.id?'🤠 Aranıyorsun!':'🤠 <@'+user.id+'> arananlar listesinde!',files:[file],allowedMentions:{users:[user.id],repliedUser:false}});
  }catch(error){console.error('[WANTED]',error);return message.reply('❌ Wanted posteri oluşturulamadı. Biraz sonra tekrar dene.');}
 };
