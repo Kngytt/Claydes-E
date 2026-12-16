@@ -1,7 +1,7 @@
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelSelectMenuBuilder,
   ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits,
-  SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder,
+  SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder, SectionBuilder,
   TextDisplayBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,
   EmbedBuilder
 } = require('discord.js');
@@ -51,14 +51,26 @@ async function dashboard(guild,sid,selected='sayi',notice=''){
   .addTextDisplayComponents(txt('-# Bu panel 10 dakika boyunca yalnızca komutu kullanan yönetici tarafından kullanılabilir.'));
  return {components:[c],flags:V2,allowedMentions:{parse:[]}};
 }
-async function listPayload(guild,sid){
+async function listPayload(guild,sid,requestedPage=0){
  const records=await Oyun.find({guildId:guild.id}).lean();
- const lines=records.length?records.map((r,i)=>(i+1)+'. '+(MAP.get(r.type)?.emoji||'🎮')+' **'+(MAP.get(r.type)?.label||r.type)+'** — '+chLabel(guild,r.channelId)):['Bu sunucuda ayarlanmış oyun yok.'];
- const c=new ContainerBuilder().setAccentColor(0x2b9eb3).addTextDisplayComponents(txt(['## 📋 Kurulu Oyunlar',...lines].join('\n')))
-  .addSeparatorComponents(sep()).addActionRowComponents(new ActionRowBuilder().addComponents(
-   new ButtonBuilder().setCustomId(cid(sid,'dashboard')).setLabel('Panele Dön').setEmoji('↩️').setStyle(ButtonStyle.Primary),
-   new ButtonBuilder().setCustomId(cid(sid,'reset')).setLabel('Tümünü Sıfırla').setEmoji('🗑️').setStyle(ButtonStyle.Danger).setDisabled(!records.length)
-  ));
+ const pageSize=3,pageCount=Math.max(1,Math.ceil(records.length/pageSize));
+ const page=Math.min(Math.max(Number(requestedPage)||0,0),pageCount-1);
+ const visible=records.slice(page*pageSize,(page+1)*pageSize);
+ const c=new ContainerBuilder().setAccentColor(0x2b9eb3)
+  .addTextDisplayComponents(txt(['## 📋 Kurulu Oyunlar',records.length?'Toplam **'+records.length+' oyun** ayarlanmış. Kaldırmak istediğin ayarın yanındaki butonu kullan.':'Bu sunucuda ayarlanmış bir oyun yok.'].join('\n')));
+ visible.forEach((r,index)=>{
+  const game=MAP.get(r.type),number=page*pageSize+index+1;
+  c.addSeparatorComponents(sep());
+  c.addSectionComponents(new SectionBuilder()
+   .addTextDisplayComponents(txt(['### '+number+'. '+(game?.emoji||'🎮')+' '+(game?.label||r.type),'📍 **Kanal:** '+chLabel(guild,r.channelId),'**Durum:** '+(guild.channels.cache.has(r.channelId)?'🟢 Oyun bu kanalda aktif.':'🔴 Kanal bulunamadı.')].join('\n')))
+   .setButtonAccessory(new ButtonBuilder().setCustomId(cid(sid,'delete:'+r.type+':'+page)).setLabel('Ayarı Sil').setEmoji('🗑️').setStyle(ButtonStyle.Danger)));
+ });
+ c.addSeparatorComponents(sep()).addActionRowComponents(new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId(cid(sid,'page:'+(page-1))).setEmoji('⬅️').setStyle(ButtonStyle.Secondary).setDisabled(page===0),
+  new ButtonBuilder().setCustomId(cid(sid,'page-indicator')).setLabel((page+1)+'/'+pageCount).setStyle(ButtonStyle.Secondary).setDisabled(true),
+  new ButtonBuilder().setCustomId(cid(sid,'page:'+(page+1))).setEmoji('➡️').setStyle(ButtonStyle.Secondary).setDisabled(page>=pageCount-1),
+  new ButtonBuilder().setCustomId(cid(sid,'dashboard')).setLabel('Panele Dön').setEmoji('↩️').setStyle(ButtonStyle.Primary)
+ ));
  return {components:[c],flags:V2,allowedMentions:{parse:[]}};
 }
 function searchPayload(guild,sid,tur,query){
@@ -97,7 +109,9 @@ module.exports.run=async(client,message)=>{
   try{
    const a=parse(i.customId,sid);if(!a)return;
    if(i.user.id!==message.author.id)return i.reply({content:'Bu paneli yalnızca komutu kullanan kişi kullanabilir.',flags:64});
-   if(a==='list')return i.update(await listPayload(message.guild,sid));
+   if(a==='list')return i.update(await listPayload(message.guild,sid,0));
+   if(a.startsWith('page:'))return i.update(await listPayload(message.guild,sid,Number(a.slice(5))));
+   if(a.startsWith('delete:')){const bits=a.split(':');const type=bits[1],page=Number(bits[2])||0;await Oyun.findOneAndDelete({guildId:message.guild.id,type});return i.update(await listPayload(message.guild,sid,page));}
    if(a==='dashboard')return i.update(await dashboard(message.guild,sid,selected));
    if(a==='game'){selected=i.values[0];return i.update(await dashboard(message.guild,sid,selected));}
    if(a==='reset'){
