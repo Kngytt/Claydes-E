@@ -7,6 +7,7 @@ const { normalize } = require('../utils/core/yardimci');
 const { tdkdeVarMi } = require('../utils/oyun/tdk');
 const { t, dilSec } = require('../utils/dil');
 const eko = require('../utils/ekonomi/ekonomi');
+const ekOyunlar = require('../utils/oyun/ekOyunlar');
 
 // Komutlar arası kısa bekleme (aynı kişinin saniyede birden fazla komut göndermesini engeller)
 const komutSogutma = new Map();
@@ -143,6 +144,7 @@ async function oyunIsle(message, tr) {
     if (!oyun) return;
     if (oyun.type === 'sayi') await sayiOyunu(message, oyun, tr);
     else if (oyun.type === 'kelime') await kelimeOyunu(message, oyun, tr);
+    else if (['bom','tuttu','sayiTahmini','hizliYaz','adamAsmaca'].includes(oyun.type)) await ekOyunlar.mesajIsle(message, oyun, tr);
   });
   return true;
 }
