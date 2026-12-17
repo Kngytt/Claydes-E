@@ -134,69 +134,181 @@ async function xoxGorseli({ tahta, oyuncuX, oyuncuO, siradaki, kazanan }) {
 
 
 // ---------- HESAP PROFİL KARTI ----------
-async function hesapKarti({ user, hesap, botAdi, tr, dil, eko }) {
-  const W = 1000, H = 620;
-  const canvas = createCanvas(W, H);
-  const ctx = canvas.getContext('2d');
+// Tek renk (mor) tema. Emoji kullanılmaz: tüm ikonlar çizimdir, sunucuda emoji fontu olmasa da bozulmaz.
+const FONT = 'sans-serif';
+const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');
+const TEMA = { zemin: '#0b1020', bg: ['#0b1020', '#141a3a', '#2a1b4d'], g1: 'rgba(99,102,241,.38)', g2: 'rgba(236,72,153,.22)', a: '#6366f1', b: '#ec4899', soft: '#a5b4fc', ring: ['#a5b4fc', '#f0abfc', '#67e8f9'] };
+const kisa = (n) => { n = Number(n); const f = (v, e) => (Math.round(v * 10) / 10).toLocaleString('tr-TR') + ' ' + e;
+  if (n >= 1e9) return f(n / 1e9, 'Mr'); if (n >= 1e6) return f(n / 1e6, 'Mn'); if (n >= 1e4) return f(n / 1e3, 'Bin'); return sayi(n); };
+function ikonAlev(c, x, y, r, renk, ic) {
+  c.fillStyle = renk; c.beginPath(); c.moveTo(x, y - r);
+  c.bezierCurveTo(x + r * 0.2, y - r * 0.5, x + r * 0.95, y - r * 0.2, x + r * 0.85, y + r * 0.35);
+  c.bezierCurveTo(x + r * 0.75, y + r * 0.95, x - r * 0.75, y + r * 0.95, x - r * 0.85, y + r * 0.3);
+  c.bezierCurveTo(x - r * 0.9, y - r * 0.1, x - r * 0.45, y - r * 0.35, x - r * 0.3, y - r * 0.7);
+  c.bezierCurveTo(x - r * 0.1, y - r * 0.6, x - r * 0.05, y - r * 0.85, x, y - r); c.fill();
+  c.fillStyle = ic; c.beginPath(); c.moveTo(x, y + r * 0.1);
+  c.bezierCurveTo(x + r * 0.45, y + r * 0.3, x + r * 0.4, y + r * 0.75, x, y + r * 0.78);
+  c.bezierCurveTo(x - r * 0.4, y + r * 0.75, x - r * 0.45, y + r * 0.3, x, y + r * 0.1); c.fill();
+}
+function ikonKupa(c, x, y, r, renk) {
+  c.fillStyle = renk; c.beginPath(); c.moveTo(x - r * 0.65, y - r * 0.8); c.lineTo(x + r * 0.65, y - r * 0.8);
+  c.lineTo(x + r * 0.5, y + r * 0.05); c.quadraticCurveTo(x + r * 0.3, y + r * 0.5, x, y + r * 0.5);
+  c.quadraticCurveTo(x - r * 0.3, y + r * 0.5, x - r * 0.5, y + r * 0.05); c.closePath(); c.fill();
+  c.strokeStyle = renk; c.lineWidth = r * 0.16; c.beginPath(); c.arc(x - r * 0.68, y - r * 0.4, r * 0.3, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+  c.beginPath(); c.arc(x + r * 0.68, y - r * 0.4, r * 0.3, -Math.PI * 0.5, Math.PI * 0.5); c.stroke();
+  c.fillRect(x - r * 0.1, y + r * 0.4, r * 0.2, r * 0.3); c.fillRect(x - r * 0.45, y + r * 0.7, r * 0.9, r * 0.2);
+}
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#111827');
-  bg.addColorStop(1, '#312e81');
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(0, 0, W, H, 32); ctx.fill();
+function ikonCoin(c, x, y, r) {
+  const g = c.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#fde68a'); g.addColorStop(1, '#f59e0b');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(120,53,15,.55)'; c.lineWidth = r * 0.12; c.beginPath(); c.arc(x, y, r * 0.72, 0, 7); c.stroke();
+  c.fillStyle = 'rgba(120,53,15,.8)'; c.font = `bold ${r * 1.05}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('C', x, y + r * 0.04);
+}
+function ikonYildiz(c, x, y, r, renk) {
+  c.fillStyle = renk; c.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5; const rad = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+  c.closePath(); c.fill();
+}
+function ikonKalp(c, x, y, r, renk) {
+  c.fillStyle = renk; c.beginPath(); c.moveTo(x, y + r * 0.9);
+  c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.1, x, y - r * 0.35);
+  c.bezierCurveTo(x + r * 0.7, y - r * 1.1, x + r * 1.5, y - r * 0.1, x, y + r * 0.9); c.fill();
+}
+function ikonKalkan(c, x, y, r, renk) {
+  c.fillStyle = renk; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.85, y - r * 0.6); c.lineTo(x + r * 0.7, y + r * 0.35);
+  c.quadraticCurveTo(x + r * 0.4, y + r * 0.8, x, y + r); c.quadraticCurveTo(x - r * 0.4, y + r * 0.8, x - r * 0.7, y + r * 0.35);
+  c.lineTo(x - r * 0.85, y - r * 0.6); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * 0.14; c.beginPath(); c.moveTo(x - r * 0.32, y); c.lineTo(x - r * 0.05, y + r * 0.3); c.lineTo(x + r * 0.38, y - r * 0.28); c.stroke();
+}
+function ikonTac(c, x, y, r, renk) {
+  c.fillStyle = renk; c.beginPath(); c.moveTo(x - r, y + r * 0.6); c.lineTo(x - r, y - r * 0.5); c.lineTo(x - r * 0.45, y); c.lineTo(x, y - r * 0.8);
+  c.lineTo(x + r * 0.45, y); c.lineTo(x + r, y - r * 0.5); c.lineTo(x + r, y + r * 0.6); c.closePath(); c.fill();
+}
 
-  // Arka plan dekoru
-  ctx.fillStyle = 'rgba(255,255,255,0.045)';
-  ctx.beginPath(); ctx.arc(900, 80, 220, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(80, 590, 180, 0, Math.PI * 2); ctx.fill();
-
-  const avatar = await avatarYukle(user.displayAvatarURL({ extension: 'png', size: 256 }));
-  ctx.save();
-  ctx.beginPath(); ctx.arc(145, 145, 78, 0, Math.PI * 2); ctx.clip();
-  if (avatar) ctx.drawImage(avatar, 67, 67, 156, 156);
-  else { ctx.fillStyle = '#6366f1'; ctx.fillRect(67, 67, 156, 156); }
-  ctx.restore();
-  ctx.strokeStyle = '#a5b4fc'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.arc(145, 145, 82, 0, Math.PI * 2); ctx.stroke();
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 42px sans-serif';
-  ctx.fillText(user.username.slice(0, 24), 260, 125);
-  ctx.fillStyle = '#c7d2fe';
-  ctx.font = '22px sans-serif';
-  ctx.fillText(`${botAdi} • ${tr('acc_title')}`, 262, 165);
-
+async function hesapKarti({ user, hesap, botAdi, tr, dil, eko, sira, coinSira, seri }) {
+  const T = TEMA;
+  const en = dil === 'en';
+  const buyuk = (s) => String(s).toLocaleUpperCase(en ? 'en' : 'tr');
   const premium = eko.premiumMu(hesap);
-  ctx.fillStyle = premium ? '#fbbf24' : '#94a3b8';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText(premium ? tr('active') : tr('inactive'), 262, 205);
+  const rutbe = eko.rutbeAdi(eko.rutbeBul(hesap.seviye), botAdi, dil);
+  const tarih = new Date().toLocaleDateString(en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const kisaSayi = true;
+  const avatar = await avatarYukle(user.displayAvatarURL({ extension: 'png', size: 256 }));
+  const W = 1000, H = 660; const cv = createCanvas(W, H); const c = cv.getContext('2d');
+  // Zemin
+  const bg = c.createLinearGradient(0, 0, W, H); bg.addColorStop(0, T.bg[0]); bg.addColorStop(0.55, T.bg[1]); bg.addColorStop(1, T.bg[2]);
+  c.fillStyle = bg; rr(c, 0, 0, W, H, 34); c.fill();
+  c.save(); rr(c, 0, 0, W, H, 34); c.clip();
+  const glow = (x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  glow(880, 60, 360, T.g1); glow(60, 640, 340, T.g2); glow(520, 330, 260, 'rgba(56,189,248,.07)');
+  c.strokeStyle = 'rgba(255,255,255,.035)'; c.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y <= H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.restore();
+  const kenar = c.createLinearGradient(0, 0, W, H); kenar.addColorStop(0, T.soft + 'a6'); kenar.addColorStop(1, T.b + '59');
+  c.strokeStyle = kenar; c.lineWidth = 2; rr(c, 1, 1, W - 2, H - 2, 33); c.stroke();
 
-  const fields = [
-    { label: tr('lbl_coin'), value: `${eko.sayi(hesap.coin)} 🪙`, x: 65, y: 300 },
-    { label: tr('lbl_level'), value: `${hesap.seviye}`, x: 530, y: 300 },
-    { label: tr('lbl_pop'), value: eko.sayi(hesap.populerlik), x: 65, y: 440 },
-    { label: tr('lbl_rank'), value: eko.rutbeAdi(eko.rutbeBul(hesap.seviye), botAdi, dil), x: 530, y: 440 },
+  // Avatar
+  const ax = 140, ay = 142, ar = 76;
+  glow(ax, ay, 150, T.g1);
+  const halka = c.createLinearGradient(ax - ar, ay - ar, ax + ar, ay + ar); halka.addColorStop(0, T.ring[0]); halka.addColorStop(0.5, T.ring[1]); halka.addColorStop(1, T.ring[2]);
+  c.fillStyle = halka; c.beginPath(); c.arc(ax, ay, ar + 7, 0, 7); c.fill();
+  c.fillStyle = T.zemin; c.beginPath(); c.arc(ax, ay, ar + 2, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(ax, ay, ar - 2, 0, 7); c.clip();
+  if (avatar) c.drawImage(avatar, ax - ar, ay - ar, ar * 2, ar * 2); else { c.fillStyle = '#6366f1'; c.fillRect(ax - ar, ay - ar, ar * 2, ar * 2); }
+  c.restore();
+  // Seviye rozeti
+  const bx = ax + 56, by = ay + 60;
+  const rg = c.createLinearGradient(bx - 30, by - 30, bx + 30, by + 30); rg.addColorStop(0, T.a); rg.addColorStop(1, T.b);
+  c.fillStyle = T.zemin; c.beginPath(); c.arc(bx, by, 33, 0, 7); c.fill();
+  c.fillStyle = rg; c.beginPath(); c.arc(bx, by, 28, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.8)'; c.font = `bold 11px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(buyuk(tr('card_lv_short')).replace('.', ''), bx, by - 7);
+  c.fillStyle = '#fff'; c.font = `bold 23px ${FONT}`; c.fillText(String(hesap.seviye), bx, by + 15);
+
+  // Ad + rozetler
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#fff'; c.font = `bold 46px ${FONT}`; c.fillText(user.username.slice(0, 20), 258, 112);
+  c.fillStyle = T.soft; c.font = `20px ${FONT}`; c.fillText(`@${user.username}  ·  ${botAdi} ${tr('acc_title')}`, 260, 146);
+  const pill = (x, y, metin, a, b, yazi, ikon) => {
+    c.font = `bold 16px ${FONT}`; const w = c.measureText(metin).width + 52;
+    const g = c.createLinearGradient(x, y, x + w, y); g.addColorStop(0, a); g.addColorStop(1, b);
+    c.fillStyle = g; rr(c, x, y, w, 34, 17); c.fill();
+    ikon(x + 22, y + 17); c.fillStyle = yazi; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(metin, x + 38, y + 18.5); c.textBaseline = 'alphabetic';
+    return w;
+  };
+  let px = 260;
+  if (premium) px += pill(px, 168, buyuk(tr('lbl_premium')), '#fcd34d', '#f59e0b', '#451a03', (x, y) => ikonTac(c, x, y, 8, '#451a03')) + 12;
+  px += pill(px, 168, rutbe, T.a + '8c', T.b + '73', '#fff', (x, y) => ikonKalkan(c, x, y, 9, '#e0e7ff')) + 12;
+  if (seri) pill(px, 168, tr('card_streak', { n: seri }), '#fb923c', '#ef4444', '#fff', (x, y) => ikonAlev(c, x, y, 9, '#fff7ed', '#fdba74'));
+
+  // Coin hero kartı (sağ üst)
+  const hx = 640, hy = 36, hw = 310, hh = 112;
+  const hg = c.createLinearGradient(hx, hy, hx + hw, hy + hh); hg.addColorStop(0, 'rgba(251,191,36,.20)'); hg.addColorStop(1, 'rgba(251,191,36,.05)');
+  c.fillStyle = hg; rr(c, hx, hy, hw, hh, 22); c.fill(); c.strokeStyle = 'rgba(251,191,36,.45)'; c.lineWidth = 1.5; rr(c, hx, hy, hw, hh, 22); c.stroke();
+  ikonCoin(c, hx + 48, hy + hh / 2, 28);
+  c.fillStyle = '#fde68a'; c.font = `15px ${FONT}`; c.textAlign = 'left'; c.fillText(buyuk(tr('card_balance')), hx + 92, hy + 34);
+  c.fillStyle = '#fff'; let fs = 38; c.font = `bold ${fs}px ${FONT}`; const cm = kisaSayi ? kisa(hesap.coin) : sayi(hesap.coin);
+  while (c.measureText(cm).width > hw - 108 && fs > 20) { fs -= 2; c.font = `bold ${fs}px ${FONT}`; }
+  c.fillText(cm, hx + 92, hy + 75);
+  if (kisaSayi && cm !== sayi(hesap.coin)) { c.fillStyle = 'rgba(253,230,138,.7)'; c.font = `14px ${FONT}`; c.fillText(sayi(hesap.coin), hx + 92, hy + 98); }
+
+  // 3 istatistik kartı
+  const kartlar = [
+    { et: buyuk(tr('card_global_rank')), deger: '#' + sira, alt: tr('card_coin_rank', { n: coinSira }), renk: ['#fbbf24', '#f59e0b'], ikon: (x, y) => ikonKupa(c, x, y, 17, '#fffbeb') },
+    { et: buyuk(tr('lbl_pop')), deger: kisaSayi ? kisa(hesap.populerlik) : sayi(hesap.populerlik), renk: ['#f472b6', '#ec4899'], ikon: (x, y) => ikonKalp(c, x, y, 14, '#fbcfe8') },
+    { et: buyuk(tr('lbl_rank')), deger: rutbe, renk: ['#22d3ee', '#0ea5e9'], ikon: (x, y) => ikonKalkan(c, x, y, 17, '#cffafe') },
   ];
-  for (const f of fields) {
-    ctx.fillStyle = 'rgba(255,255,255,0.09)';
-    ctx.beginPath(); ctx.roundRect(f.x, f.y - 58, 405, 105, 18); ctx.fill();
-    ctx.fillStyle = '#a5b4fc'; ctx.font = '20px sans-serif'; ctx.fillText(f.label, f.x + 22, f.y - 18);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(String(f.value).slice(0, 24), f.x + 22, f.y + 20);
-  }
+  const kw = 285, kg = 22, ky = 230;
+  kartlar.forEach((k, i) => {
+    const x = 50 + i * (kw + kg);
+    c.fillStyle = 'rgba(255,255,255,.07)'; rr(c, x, ky, kw, 104, 20); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; rr(c, x, ky, kw, 104, 20); c.stroke();
+    const g = c.createLinearGradient(x, ky, x, ky + 104); g.addColorStop(0, k.renk[0]); g.addColorStop(1, k.renk[1]);
+    c.fillStyle = g; rr(c, x + 18, ky + 22, 52, 52, 16); c.fill(); k.ikon(x + 44, ky + 48);
+    c.fillStyle = '#a5b4fc'; c.font = `14px ${FONT}`; c.textAlign = 'left'; c.fillText(k.et, x + 86, ky + 42);
+    c.fillStyle = '#fff'; let f2 = 28; c.font = `bold ${f2}px ${FONT}`;
+    while (c.measureText(k.deger).width > kw - 106 && f2 > 16) { f2 -= 1; c.font = `bold ${f2}px ${FONT}`; }
+    c.fillText(k.deger, x + 86, ky + 80);
+    if (k.alt) { const w = c.measureText(k.deger).width; c.fillStyle = '#94a3b8'; c.font = `16px ${FONT}`; c.fillText(k.alt, x + 86 + w + 12, ky + 80); }
+  });
 
-  const xp = Math.max(0, Number(hesap.xp) || 0);
-  const gereken = eko.xpGerekli(hesap.seviye);
-  const oran = Math.max(0, Math.min(1, xp / gereken));
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  ctx.beginPath(); ctx.roundRect(65, 555, 870, 18, 9); ctx.fill();
-  ctx.fillStyle = '#818cf8';
-  ctx.beginPath(); ctx.roundRect(65, 555, Math.max(18, 870 * oran), 18, 9); ctx.fill();
-  ctx.fillStyle = '#e0e7ff'; ctx.font = '17px sans-serif';
-  ctx.fillText(`${tr('lbl_xp')}: ${eko.sayi(xp)} / ${eko.sayi(gereken)} XP`, 65, 535);
-  ctx.textAlign = 'right';
-  ctx.fillText(tr('used_footer', { tag: user.tag || user.username }), 935, 600);
-  return canvas.toBuffer('image/png');
+  // XP bölümü
+  const gerek = eko.xpGerekli(hesap.seviye), xp = Math.max(0, Number(hesap.xp) || 0), oran = Math.max(0, Math.min(1, xp / gerek));
+  const bxp = 50, byp = 400, bw = 900;
+  c.fillStyle = '#fff'; c.font = `bold 20px ${FONT}`; c.textAlign = 'left'; c.fillText(`${tr('lbl_level')} ${hesap.seviye}`, bxp, byp);
+  c.textAlign = 'right'; c.fillStyle = T.soft; c.fillText(`${tr('lbl_level')} ${hesap.seviye + 1}`, bxp + bw, byp);
+  c.textAlign = 'center'; c.fillStyle = '#e0e7ff'; c.font = `17px ${FONT}`; c.fillText(`${sayi(xp)} / ${sayi(gerek)} XP  ·  ${en ? Math.round(oran * 100) + '%' : '%' + Math.round(oran * 100)}`, bxp + bw / 2, byp);
+  c.fillStyle = 'rgba(255,255,255,.10)'; rr(c, bxp, byp + 16, bw, 26, 13); c.fill();
+  const dolu = Math.max(26, bw * oran);
+  const xg = c.createLinearGradient(bxp, 0, bxp + bw, 0); xg.addColorStop(0, T.a); xg.addColorStop(1, T.b);
+  c.save(); c.shadowColor = T.b; c.shadowBlur = 18; c.fillStyle = xg; rr(c, bxp, byp + 16, dolu, 26, 13); c.fill(); c.restore();
+  c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, bxp + 8, byp + 20, Math.max(0, dolu - 16), 7, 3.5); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(bxp + dolu - 13, byp + 29, 6, 0, 7); c.fill();
+  c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = `15px ${FONT}`; c.fillText(tr('card_xp_left', { n: sayi(Math.max(0, gerek - xp)) }), bxp, byp + 66);
+
+  // Rütbe yolu
+  const AD = en ? ['User', 'Go-Getter', 'Rookie', 'Master', 'Professor', 'Conqueror'] : ['Kullanıcı', 'Girişken', 'Çaylak', 'Usta', 'Profesör', 'Fatih'];
+  const yol = eko.RUTBELER.map((r, i) => ({ s: r.seviye, ad: AD[i] || '' }));
+  const ry = 545, x0 = 100, x1 = 900, adim = (x1 - x0) / (yol.length - 1);
+  c.fillStyle = '#cbd5e1'; c.font = `bold 15px ${FONT}`; c.textAlign = 'left'; c.fillText(buyuk(tr('card_path')), 50, 500);
+  let mevcut = 0; yol.forEach((r, i) => { if (hesap.seviye >= r.s) mevcut = i; });
+  const ilerleme = mevcut + (mevcut < yol.length - 1 ? (hesap.seviye - yol[mevcut].s) / (yol[mevcut + 1].s - yol[mevcut].s) : 0);
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, ry); c.lineTo(x1, ry); c.stroke();
+  const yg = c.createLinearGradient(x0, 0, x1, 0); yg.addColorStop(0, T.a); yg.addColorStop(1, T.b);
+  c.strokeStyle = yg; c.beginPath(); c.moveTo(x0, ry); c.lineTo(x0 + adim * ilerleme, ry); c.stroke();
+  yol.forEach((r, i) => {
+    const x = x0 + i * adim, gecti = i <= mevcut, simdi = i === mevcut;
+    if (simdi) { glow(x, ry, 42, T.b + '80'); }
+    c.fillStyle = gecti ? '#fff' : T.bg[1]; c.beginPath(); c.arc(x, ry, simdi ? 13 : 10, 0, 7); c.fill();
+    c.strokeStyle = gecti ? T.b : 'rgba(255,255,255,.25)'; c.lineWidth = 3; c.beginPath(); c.arc(x, ry, simdi ? 13 : 10, 0, 7); c.stroke();
+    c.textAlign = 'center'; c.fillStyle = gecti ? '#fff' : '#94a3b8'; c.font = `${simdi ? 'bold ' : ''}15px ${FONT}`; c.fillText(r.ad, x, ry + 38);
+    c.fillStyle = '#64748b'; c.font = `13px ${FONT}`; c.fillText(`${tr('card_lv_short')} ${r.s}`, x, ry - 22);
+  });
+  // alt bilgi
+  c.textAlign = 'right'; c.fillStyle = 'rgba(148,163,184,.8)'; c.font = `14px ${FONT}`; c.fillText(`${botAdi}  ·  ${tarih}`, 950, 640);
+  return cv.toBuffer('image/png');
 }
 
 module.exports = { avatarYukle, crashGrafigi, xoxGorseli, hesapKarti };

@@ -17,6 +17,7 @@ const kullaniciSchema = new mongoose.Schema({
   tacGonderilen: { type: Number, default: undefined },
   elmasGonderilen: { type: Number, default: undefined },
   sonGunluk: Date,
+  seri: { type: Number, default: undefined }, // günlük ödül serisi (üst üste gün)
   // Oy (vote) sistemi
 }, { versionKey: false });
 
