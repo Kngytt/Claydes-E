@@ -66,10 +66,7 @@ async function sayiOyunu(message, oyun, tr) {
   }
   const girilen = parseInt(metin, 10);
 
-  if (oyun.sayi.sonKullaniciId === message.author.id) {
-    return uyarVeSil(message, tr('ekn_mc_num_turn'), tr);
-  }
-
+  // Sıra kuralı yok: aynı kişi art arda sayı yazabilir
   if (girilen !== oyun.sayi.mevcutSayi) {
     return uyarVeSil(message, tr('ekn_mc_num_wrong', { n: oyun.sayi.mevcutSayi }), tr);
   }
