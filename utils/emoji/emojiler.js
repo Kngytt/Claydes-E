@@ -125,6 +125,11 @@ const EMOJILER = {
   rahatlamis:     { id: '', degistir: '😅' },     // Rulet: son anda kurtuldu
   notr:           { id: '', degistir: '😐' },     // Rulet: nötr tepki
 
+  // ===== ODUN / AĞAÇ / KASA EMOJİLERİ =====
+  agac:       { id: '', degistir: '🌳' },        // Ağaç kesme komutu
+  kasa:       { id: '', degistir: '📦' },        // Kasalar (market, kasa-ac)
+  odun:       { id: '', normal: '🪵' },          // Odun ({odun_emoji}); normal 🪵 mesajlarda değişmez
+
   // ===== RULET EMOJİLERİ (mesajdaki) =====
   tabanca:          { id: '' },                  // Tabanca (normal: 🔫)
   rulet_guvenli:    { id: '' },                  // Güvenli yuva (normal: ✅)
@@ -210,7 +215,7 @@ const degisimRegex = degisimHarita.size
 const yerTutucu = (m, ad) => {
   const e = EMOJILER[ad];
   if (!e) return m; // listede yoksa yazıyı olduğu gibi bırak
-  return gecerliId(e.id) ? e.id.trim() : String(e.degistir || '').split(/\s+/)[0] || '';
+  return gecerliId(e.id) ? e.id.trim() : e.normal || String(e.degistir || '').split(/\s+/)[0] || '';
 };
 const yazi = (s) => {
   if (typeof s !== 'string') return s;
@@ -229,7 +234,7 @@ function embedDegistir(e) {
 }
 // Düğme / menü / form yazılarında özel emoji görünmez; {isim_emoji} yerine normal emoji (ya da boş) konur
 const etiket = (v) => (typeof v === 'string' && v.includes('_emoji}')
-  ? v.replace(/\{(\w+)_emoji\}/g, (m, ad) => { const e = EMOJILER[ad]; return e ? String(e.degistir || '').split(/\s+/)[0] || '' : m; }).trim()
+  ? v.replace(/\{(\w+)_emoji\}/g, (m, ad) => { const e = EMOJILER[ad]; return e ? e.normal || String(e.degistir || '').split(/\s+/)[0] || '' : m; }).trim()
   : v);
 function bilesenDegistir(c) {
   if (!c || typeof c !== 'object') return c;

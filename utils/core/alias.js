@@ -13,6 +13,8 @@ const ALIAS = {
   'kapat': 'disable', 'aç': 'enable', 'ac': 'enable',
   'hayaletping': 'hayalet-ping', 'logayarla': 'log-ayarla', 'rolkur': 'rol-kur',
   'hesap': 'hesap-bilgi', 'profil': 'hesap-bilgi', 'bakiye': 'param', 'cüzdan': 'param', 'cuzdan': 'param',
+  'agac': 'agac-kes', 'ağaç': 'agac-kes', 'ağaç-kes': 'agac-kes', 'agackes': 'agac-kes', 'chop': 'agac-kes', 'odun': 'odun-sat', 'odunsat': 'odun-sat', 'sellwood': 'odun-sat',
+  'kasa': 'kasa-ac', 'kasaac': 'kasa-ac', 'kasa-aç': 'kasa-ac', 'crate': 'kasa-ac', 'koleksiyonum': 'koleksiyon', 'collection': 'koleksiyon',
   'daily': 'gunluk', 'maden': 'maden-kaz', 'madenkaz': 'maden-kaz', 'kazma': 'kazmalar', 'envanter': 'kazmalar', 'inventory': 'kazmalar',
   'rütbe': 'rutbeler', 'rutbe': 'rutbeler', 'level': 'rank', 'seviye': 'rank',
   'top': 'liderlik', 'leaderboard': 'liderlik', 'yumruk': 'yumruk-at', 'kiss': 'op', 'hug': 'saril', 'slap': 'tokat', 'pat': 'oksa',

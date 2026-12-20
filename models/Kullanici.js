@@ -10,6 +10,11 @@ const kullaniciSchema = new mongoose.Schema({
   populerlik: { type: Number, default: undefined },
   premiumBitis: Date,
   kazmalar: [{ id: String, kalan: Number, _id: false }],
+  baltalar: [{ id: String, kalan: Number, _id: false }],
+  odun: { type: Number, default: undefined },
+  // Kasalar ve koleksiyon: { bronz: 2 } / { kedi: 3 } biçiminde sayaçlar (Mixed: nokta yoluyla $inc yapılır)
+  kasalar: { type: mongoose.Schema.Types.Mixed, default: undefined },
+  koleksiyon: { type: mongoose.Schema.Types.Mixed, default: undefined },
   gulGonderilen: { type: Number, default: undefined },
   tuyGonderilen: { type: Number, default: undefined },
   kalpGonderilen: { type: Number, default: undefined },

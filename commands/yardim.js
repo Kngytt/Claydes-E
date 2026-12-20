@@ -16,7 +16,8 @@ const KATEGORILER = {
   ] },
   ekonomi: { emoji: "💰", color: 0xF1C40F, commands: [
     ["hesap-bilgi", "hesap_bilgi", "opt_user"], ["param", "param", "opt_user"], ["günlük", "gunluk", null],
-    ["para-gönder", "para_gonder", "user_amount_note"], ["maden-kaz", "maden_kaz", null], ["market", "market", null],
+    ["para-gönder", "para_gonder", "user_amount_note"], ["maden-kaz", "maden_kaz", null], ["agac-kes", "agac_kes", null], ["odun-sat", "odun_sat", "wood"],
+    ["kasa-ac", "kasa_ac", "crate"], ["koleksiyon", "koleksiyon", null], ["market", "market", null],
     ["satın-al", "satin_al", "buy"], ["kazmalar", "kazmalar", null], ["vote", "vote", null], ["promo", "promo", "code"],
     ["gül-gönder", "gul_gonder", "user_note"], ["tüy-gönder", "tuy_gonder", "user_note"], ["rütbeler", "rutbeler", null],
     ["rütbe-bilgi", "rutbe_bilgi", "rank_no"],
