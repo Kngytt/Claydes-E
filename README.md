@@ -34,3 +34,14 @@ Güncelleme yaparken botu durdur, dosyaları yükle ve `.env`, `config.json` dos
 - Vote komutu gerçek oy doğrulaması bağlı olmadığı için artık doğrudan coin dağıtmaz. İleride güvenilir bir oy doğrulama servisi bağlanmadan ödül verilmez.
 - GIF komutları nekos.best ve waifu.pics servislerini dener. Bu servisler erişilemezse mesaj GIF olmadan gönderilebilir.
 - Eski veritabanındaki kullanılmayan alanlar otomatik silinmez; yeni kod bunları kullanmaz.
+
+## Emoji sistemi
+Emojiler `utils/emoji/applicationEmojiManifest.json` listesinden gelir (alias → emoji). Micup'ta uygulama emojisi olmadığı için emojiler bir **emoji sunucusuna** yüklenir:
+
+1. Botu bir sunucuya ekle ve ona **İfadeleri yönet** izni ver.
+2. `config.json` içine sunucu ID'sini yaz: `"emojiSunucuId": "123..."`.
+3. Bot açılırken eksik emojileri kendisi yükler (sunucu başına en fazla 50 emoji).
+4. Fazladan emoji istersen `"emojiEkstra": ["tik", "crown"]` yaz; kodda `emoji('crown')` ile kullan.
+5. Kendi emojini vermek istersen: `"emojiler": { "coin": "<:para:123456789012345678>" }`.
+
+`emojiSunucuId` boşsa varsayılan (unicode) emojiler kullanılır.
