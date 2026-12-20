@@ -10,8 +10,9 @@
 // Sunucu ID'si yazılmazsa ya da yükleme olmazsa aşağıdaki varsayılan (unicode) emojiler kullanılır.
 // Elle emoji vermek istersen config.json -> "emojiler": { "coin": "<:para:123456789012345678>" }
 //
-// Not: Micup'ta bir sunucuya en fazla 50 emoji sığar. Bot yalnızca komutların kullandığı emojileri
-// (ve config.json -> "emojiEkstra": ["tik","crown"] ile istediklerini) yükler.
+// Hangi emoji hangi aliasla değişecek: utils/emoji/emojiListesi.js (DEGISIM). Orayı düzenleyerek
+// yeni emoji ekleyebilirsin. Bot mesajlarındaki normal emojileri otomatik özel emojiyle değiştirir.
+// Not: Micup'ta bir sunucuya en fazla 50 emoji sığar, emoji sunucusu BOŞ ya da yeni olmalı.
 
 const E = {
   coin: '🪙',
@@ -54,6 +55,7 @@ const MARKET_GORSEL = '';
 
 // ---------- Manifest / alias ----------
 const manifest = require('../emoji/applicationEmojiManifest.json');
+const { DEGISIM, EKSTRA } = require('../emoji/emojiListesi');
 const MAKS_EMOJI = 50;
 const yukluEmojiler = new Map(); // alias (küçük harf) -> '<:ad:id>'
 
@@ -95,7 +97,8 @@ async function emojiYukle(client, config = {}) {
 
     const gerekli = new Set([
       ...Object.keys(E).map((k) => ESLEME[k]).filter(Boolean),
-      ...(Array.isArray(config.emojiEkstra) ? config.emojiEkstra : []),
+      ...Object.values(DEGISIM),
+      ...EKSTRA,
     ]);
 
     let veri = null;
@@ -105,7 +108,7 @@ async function emojiYukle(client, config = {}) {
       const ad = adTemizle(girdi.name);
       const var_ = mevcutAdlar.get(ad.toLowerCase());
       if (var_) { yukluEmojiler.set(girdi.alias.toLowerCase(), emojiYazi(var_)); sonuc.mevcut++; continue; }
-      if (toplam >= MAKS_EMOJI) { sonuc.basarisiz.push(alias); console.warn(`[EMOJİ] Sunucu dolu (${MAKS_EMOJI}); "${alias}" yüklenemedi.`); continue; }
+      if (toplam >= MAKS_EMOJI) { sonuc.basarisiz.push(alias); console.warn(`[EMOJİ] Sunucu dolu (${MAKS_EMOJI}); "${alias}" yüklenemedi. Boş/yeni bir emoji sunucusu kullan.`); continue; }
       try {
         veri = veri || require('../emoji/generalEmojiData');
         const b64 = veri[girdi.name];
@@ -125,6 +128,7 @@ async function emojiYukle(client, config = {}) {
       const y = yukluEmojiler.get(alias);
       if (y && k in E) E[k] = y;
     }
+    yaziHaritasiKur(client);
   } catch (e) {
     sonuc.durum = 'hata';
     console.warn(`[EMOJİ] Emoji sunucusuna ulaşılamadı (${e.message || e}). Varsayılan emojiler kullanılacak. Botun sunucuda olduğundan ve "İfadeleri yönet" izni olduğundan emin ol.`);
@@ -134,4 +138,45 @@ async function emojiYukle(client, config = {}) {
   return sonuc;
 }
 
-module.exports = { E, KART_EMOJI, MARKET_GORSEL, emoji, emojiYukle, ESLEME };
+// ---------- Mesajlardaki normal emojileri özel emojiyle değiştir ----------
+let degisimRegex = null; let degisimHarita = null;
+function yaziHaritasiKur(client) {
+  degisimHarita = new Map();
+  for (const [unicode, alias] of Object.entries(DEGISIM)) {
+    const y = yukluEmojiler.get(alias);
+    if (y) degisimHarita.set(unicode, y);
+  }
+  if (!degisimHarita.size) return;
+  const kacis = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  degisimRegex = new RegExp([...degisimHarita.keys()].sort((a, b) => b.length - a.length).map(kacis).join('|'), 'g');
+  if (client.rest.__emojiYama) return;
+  client.rest.__emojiYama = true;
+  const orijinal = client.rest.request.bind(client.rest);
+  client.rest.request = (opts) => {
+    try {
+      if (opts && opts.body && /^\/(channels\/\d+\/messages|webhooks\/|interactions\/)/.test(opts.fullRoute || '')) opts = { ...opts, body: govdeDegistir(opts.body) };
+    } catch (e) { /* değiştirilemezse mesaj olduğu gibi gider */ }
+    return orijinal(opts);
+  };
+}
+const yazi = (s) => (typeof s === 'string' && degisimRegex ? s.replace(degisimRegex, (m) => degisimHarita.get(m) || m) : s);
+function embedDegistir(e) {
+  if (!e || typeof e !== 'object') return e;
+  const y = { ...e };
+  if (y.title) y.title = yazi(y.title);
+  if (y.description) y.description = yazi(y.description);
+  if (y.footer && y.footer.text) y.footer = { ...y.footer, text: yazi(y.footer.text) };
+  if (y.author && y.author.name) y.author = { ...y.author, name: yazi(y.author.name) };
+  if (Array.isArray(y.fields)) y.fields = y.fields.map((f) => ({ ...f, name: yazi(f.name), value: yazi(f.value) }));
+  return y;
+}
+function govdeDegistir(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  const b = { ...body };
+  if (b.content) b.content = yazi(b.content);
+  if (Array.isArray(b.embeds)) b.embeds = b.embeds.map(embedDegistir);
+  if (b.data && typeof b.data === 'object') b.data = govdeDegistir(b.data); // interaction yanıtları
+  return b;
+}
+
+module.exports = { E, KART_EMOJI, MARKET_GORSEL, emoji, emojiYukle, ESLEME, govdeDegistir };

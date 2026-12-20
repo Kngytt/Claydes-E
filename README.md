@@ -40,8 +40,8 @@ Emojiler `utils/emoji/applicationEmojiManifest.json` listesinden gelir (alias �
 
 1. Botu bir sunucuya ekle ve ona **İfadeleri yönet** izni ver.
 2. `config.json` içine sunucu ID'sini yaz: `"emojiSunucuId": "123..."`.
-3. Bot açılırken eksik emojileri kendisi yükler (sunucu başına en fazla 50 emoji).
-4. Fazladan emoji istersen `"emojiEkstra": ["tik", "crown"]` yaz; kodda `emoji('crown')` ile kullan.
+3. Bot açılırken eksik emojileri kendisi yükler (sunucu başına en fazla 50 emoji; sunucu boş/yeni olmalı).
+4. Hangi normal emoji hangi emojiyle değişecek: `utils/emoji/emojiListesi.js` (`'✅': 'tik'` gibi). Oraya satır ekleyerek yenisini ekleyebilirsin.
 5. Kendi emojini vermek istersen: `"emojiler": { "coin": "<:para:123456789012345678>" }`.
 
 `emojiSunucuId` boşsa varsayılan (unicode) emojiler kullanılır.
