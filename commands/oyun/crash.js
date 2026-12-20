@@ -26,7 +26,7 @@ const katilimciMetni = (game) => {
   if (game.oyuncular.size === 0) return tr('gen_cr_none');
   return [...game.oyuncular.values()].map((p) => {
     const durum = p.cekti ? `✅ ${p.cekti.toFixed(2)}x → +${eko.sayi(p.kazanc - p.bahis)}` : (game.durum === 'bitti' ? `❌ -${eko.sayi(p.bahis)}` : tr('gen_cr_in_game'));
-    return `• ${p.user} — ${eko.sayi(p.bahis)} 🪙 (${durum})${p.otoCek ? tr('gen_cr_auto', { x: p.otoCek }) : ''}`;
+    return `• ${p.user} — ${eko.sayi(p.bahis)} {coin_emoji} (${durum})${p.otoCek ? tr('gen_cr_auto', { x: p.otoCek }) : ''}`;
   }).join('\n').slice(0, 1000);
 };
 
@@ -58,7 +58,7 @@ function lobiPayload(game, prefix) {
 function ucusPayload(game, m) {
   const embed = new EmbedBuilder()
     .setColor('#22C55E')
-    .setTitle(`📈 ${game.botAdi} · Crash`)
+    .setTitle(`{grafik_emoji} ${game.botAdi} · Crash`)
     .setDescription(game.tr('gen_cr_fly_desc', { m: m.toFixed(2) }))
     .addFields({ name: game.tr('gen_cr_players', { n: game.oyuncular.size }), value: katilimciMetni(game) });
   return { embeds: [embed], components: butonlar(game) };

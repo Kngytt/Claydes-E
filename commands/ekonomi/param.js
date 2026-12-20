@@ -22,7 +22,7 @@ module.exports.run = async (client, message, args, config) => {
       config.dil === 'en' ? 'Your Claydes economy overview.' : 'Claydes ekonomi hesabının genel görünümü.',
       '',
       '### ' + (config.dil === 'en' ? 'Balance' : 'Bakiye'),
-      '**' + eko.sayi(hesap.coin) + ' 🪙**',
+      '**' + eko.sayi(hesap.coin) + ' {coin_emoji}**',
     ].join('\n'))
     .addFields(
       { name: config.dil === 'en' ? 'Level' : 'Seviye', value: '**' + hesap.seviye + '**', inline: true },

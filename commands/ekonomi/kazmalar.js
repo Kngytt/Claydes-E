@@ -14,7 +14,7 @@ module.exports.run = async (client, message, args, config) => {
   const embed = new EmbedBuilder()
     .setColor('#E67E22')
     .setAuthor({ name: `${client.user.username} | ${tr('env_pick')}`, iconURL: client.user.displayAvatarURL() })
-    .setDescription(`${satirlar.join('\n') || `\`${tr('env_none')}\``}\n\n🏪 \`${config.prefix}market\`  •  ⛏️ \`${config.prefix}maden-kaz\``)
+    .setDescription(`${satirlar.join('\n') || `\`${tr('env_none')}\``}\n\n{market_emoji} \`${config.prefix}market\`  •  {kazma_emoji} \`${config.prefix}maden-kaz\``)
     .setFooter({ text: tr('mk_balance', { coin: eko.sayi(k.coin) }) });
   message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });
 };

@@ -37,7 +37,7 @@ const EMOJILER = {
   bot:        { id: '', degistir: '🤖' },        // Bot bilgisi
 
   // ===== KENDİ EMOJİLERİM (yazıda {yildiz_emoji} diye kullan) =====
-  yildiz:     { id: '' },                        // Örnek: 'Günlük aldın, tebrikler {yildiz_emoji}'
+  yildiz:     { id: '', degistir: '⭐' },        // Örnek: 'Günlük aldın, tebrikler {yildiz_emoji}'
 
   // ===== DURUM EMOJİLERİ =====
   online:     { id: '', degistir: '🟢' },        // Çevrimiçi / aktif
@@ -55,6 +55,57 @@ const EMOJILER = {
   tac:        { id: '', degistir: '👑' },        // Premium / sıralama birincisi
   kalp:       { id: '', degistir: '❤️ 💖' },     // Popülerlik / sevgi
   ban:        { id: '', degistir: '🔨' },        // Ban / moderasyon
+
+  // ===== DİĞER EMOJİLER (komutlarda geçen diğer emojiler) =====
+  oyun:         { id: '', degistir: '🎮' },     // Oyun komutları, oyun başlıkları
+  parilti:      { id: '', degistir: '✨' },     // Süs / parıltı
+  kazma:        { id: '', degistir: '⛏️' },    // Kazma, madencilik
+  nokta:        { id: '', degistir: '🔹' },     // Liste maddesi işareti
+  simsek:       { id: '', degistir: '⚡' },     // Hız / enerji
+  kafatasi:     { id: '', degistir: '💀' },     // Ölüm / kaybetme
+  kupa:         { id: '', degistir: '🏆' },     // Kupa / kazanan / sıralama
+  kilit:        { id: '', degistir: '🔒' },     // Kilitli / kapalı
+  kilit_acik:   { id: '', degistir: '🔓' },     // Kilit açıldı
+  liste:        { id: '', degistir: '📋' },     // Liste / ayar listesi
+  alet:         { id: '', degistir: '🛠️' },    // Ayarlar / bakım
+  kalem:        { id: '', degistir: '✏️' },    // Düzenleme
+  sayi:         { id: '', degistir: '🔢' },     // Sayı oyunları
+  kelebek:      { id: '', degistir: '🦋' },     // Popülerlik market bölümü
+  panda:        { id: '', degistir: '🐼' },     // Bot / başvuru paneli süsü
+  elsikisma:    { id: '', degistir: '🤝' },     // Anlaşma / takas
+  tekme:        { id: '', degistir: '👢' },     // Atma (kick)
+  ates:         { id: '', degistir: '🔥' },     // Seri / sıcak
+  hedef:        { id: '', degistir: '🎯' },     // Hedef / tutturma
+  bos_kutu:     { id: '', degistir: '📭' },     // Boş liste
+  ip:           { id: '', degistir: '🪢' },     // Adam asmaca
+  bomba:        { id: '', degistir: '💣' },     // Bom oyunu / mayın
+  zarf:         { id: '', degistir: '📩' },     // Mesaj gönderme
+  bilgisayar:   { id: '', degistir: '💻' },     // Sistem / teknik
+  zar:          { id: '', degistir: '🎲' },     // Şans oyunları
+  kristal:      { id: '', degistir: '🔮' },     // Fal / tahmin
+  yenile:       { id: '', degistir: '🔄' },     // Yenileme / yeniden kurulum
+  polis:        { id: '', degistir: '👮' },     // Yetkili / moderatör
+  supurge:      { id: '', degistir: '🧹' },     // Temizleme
+  kisi:         { id: '', degistir: '👤' },     // Kullanıcı
+  klasor:       { id: '', degistir: '📁' },     // Kategori / klasör
+  dunya:        { id: '', degistir: '🌍' },     // Dil / dünya
+  baris:        { id: '', degistir: '🕊️' },    // Barış / af
+  soguk:        { id: '', degistir: '🥶' },     // Susturma / soğuk
+  kirik_kalp:   { id: '', degistir: '💔' },     // Ayrılık / kırgınlık
+  dusunen:      { id: '', degistir: '🤔' },     // Düşünme
+  gozler:       { id: '', degistir: '👀' },     // Bakma / izleme
+  yuzuk:        { id: '', degistir: '💍' },     // Evlilik
+  ok_kalp:      { id: '', degistir: '💘' },     // Aşk
+  kitap:        { id: '', degistir: '📖' },     // Rehber / bilgi
+  madalya_bronz:{ id: '', degistir: '🥉' },     // 3. sıra / rütbe
+  madalya_gumus:{ id: '', degistir: '🥈' },     // 2. sıra / rütbe
+  madalya_altin:{ id: '', degistir: '🥇' },     // 1. sıra / rütbe
+  harf:         { id: '', degistir: '🔤' },     // Kelime oyunları
+  anahtar:      { id: '', degistir: '🔧' },     // Araç / düzeltme
+  roket:        { id: '', degistir: '🚀' },     // Boost / hızlı
+  kovboy:       { id: '', degistir: '🤠' },     // Eğlence
+  mezar:        { id: '', degistir: '🪦' },     // Ölüm / mezar
+  not:          { id: '', degistir: '📝' },     // Not / log kaydı
 
   // ===== BLACKJACK EMOJİLERİ (düğmelerde kullanılır, "degistir" gerekmez) =====
   bjKartCek:  { id: '' },                        // Kart çek düğmesi (normal: ✊)
@@ -141,11 +192,25 @@ function embedDegistir(e) {
   if (Array.isArray(y.fields)) y.fields = y.fields.map((f) => ({ ...f, name: yazi(f.name), value: yazi(f.value) }));
   return y;
 }
+// Düğme / menü / form yazılarında özel emoji görünmez; {isim_emoji} yerine normal emoji (ya da boş) konur
+const etiket = (v) => (typeof v === 'string' && v.includes('_emoji}')
+  ? v.replace(/\{(\w+)_emoji\}/g, (m, ad) => { const e = EMOJILER[ad]; return e ? String(e.degistir || '').split(/\s+/)[0] || '' : m; }).trim()
+  : v);
+function bilesenDegistir(c) {
+  if (!c || typeof c !== 'object') return c;
+  const y = { ...c };
+  for (const k of ['label', 'placeholder', 'description']) if (y[k]) y[k] = etiket(y[k]);
+  if (Array.isArray(y.options)) y.options = y.options.map(bilesenDegistir);
+  if (Array.isArray(y.components)) y.components = y.components.map(bilesenDegistir);
+  return y;
+}
 function govdeDegistir(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
   const b = { ...body };
   if (b.content) b.content = yazi(b.content);
   if (Array.isArray(b.embeds)) b.embeds = b.embeds.map(embedDegistir);
+  if (Array.isArray(b.components)) b.components = b.components.map(bilesenDegistir);
+  if (b.title) b.title = etiket(b.title); // form (modal) başlığı
   if (b.data && typeof b.data === 'object') b.data = govdeDegistir(b.data); // interaction yanıtları
   return b;
 }

@@ -16,7 +16,7 @@ module.exports.run = async (client, message, args, config) => {
   const planlar = ayar.planlar || VARSAYILAN_PLANLAR;
   const bot = client.user.username;
 
-  const liste = planlar.map((p) => `💎 • **${bot}+ ${p.adKey ? tr(p.adKey) : p.ad}**\n🔹 ${tr('ekn_prem_price')}: ${p.fiyat}${p.eski ? ` ~~${p.eski}~~` : ''}`).join('\n\n');
+  const liste = planlar.map((p) => `{elmas_emoji} • **${bot}+ ${p.adKey ? tr(p.adKey) : p.ad}**\n{nokta_emoji} ${tr('ekn_prem_price')}: ${p.fiyat}${p.eski ? ` ~~${p.eski}~~` : ''}`).join('\n\n');
   const durum = eko.premiumMu(k)
     ? tr('ekn_prem_active', { bitis: `<t:${Math.floor(new Date(k.premiumBitis).getTime() / 1000)}:D>`, kalan: eko.sureYaz(new Date(k.premiumBitis) - Date.now(), config.dil) })
     : tr('ekn_prem_inactive');

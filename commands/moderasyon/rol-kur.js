@@ -122,7 +122,7 @@ module.exports.run = async (client, message, args, config) => {
     let kullanilacakEmoji = emoji;
     if (!emoji || !emojiGecerliMi(emoji)) {
       if (menuTuru === 'emoji') return iptalEt(config.t('mod_rk_need_emoji', { ad: guildRole.name }));
-      kullanilacakEmoji = '🔹';
+      kullanilacakEmoji = '{nokta_emoji}';
     }
     if (menuTuru === 'emoji' && kullanilanEmojiler.has(kullanilacakEmoji)) {
       return iptalEt(config.t('mod_rk_dup_emoji', { emoji: kullanilacakEmoji }));

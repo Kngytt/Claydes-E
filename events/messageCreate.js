@@ -48,7 +48,7 @@ async function mesajiSil(message, tr) {
 async function uyarVeSil(message, metin, tr) {
   await mesajiSil(message, tr);
   const uyari = await message.channel
-    .send({ embeds: [new EmbedBuilder().setColor('Red').setDescription(`❌ ${message.author} ${metin}`)] })
+    .send({ embeds: [new EmbedBuilder().setColor('Red').setDescription(`{carpi_emoji} ${message.author} ${metin}`)] })
     .catch(() => null);
   if (uyari) setTimeout(() => uyari.delete().catch(() => {}), 5000);
 }

@@ -81,8 +81,8 @@ function buildMainEmbed(client, prefix, tr) {
         name: tr("yrd_stats"),
         value: [
           `<:megaphone:1577608027761541120> ${tr('yrd_dev')} <a:danger:1577779463805472768>`,
-          `> 👑 **${tr('yrd_stat_guilds')}:** ${guilds}`,
-          `> 👥 **${tr('yrd_stat_users')}:** ${members.toLocaleString()}`,
+          `> {tac_emoji} **${tr('yrd_stat_guilds')}:** ${guilds}`,
+          `> {uye_emoji} **${tr('yrd_stat_users')}:** ${members.toLocaleString()}`,
           `> ⌨️ **${tr('yrd_stat_cmds')}:** ${cmdCount}`,
         ].join("\n"),
         inline: false,
@@ -108,7 +108,7 @@ function buildCategoryEmbed(client, catKey, prefix, tr, page = 1, itemsPerPage =
     .map((c) => {
       // Eğer usage (kullanım) varsa yanına ekle, yoksa hiçbir şey ekleme
       const kullanim = c.usage ? ` \`${c.usage}\`` : '';
-      return `> 🔹 **${prefix}${c.name}**${kullanim}\n> └ 📝 *${c.desc}*`;
+      return `> {nokta_emoji} **${prefix}${c.name}**${kullanim}\n> └ {not_emoji} *${c.desc}*`;
     })
     .join("\n\n");
 

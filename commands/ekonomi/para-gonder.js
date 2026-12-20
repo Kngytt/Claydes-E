@@ -27,7 +27,7 @@ module.exports.run = async (client, message, args, config) => {
   const embed = new EmbedBuilder()
     .setColor('#3498DB')
     .setAuthor({ name: `${client.user.username} | ${tr('tr_title')}`, iconURL: client.user.displayAvatarURL() })
-    .setDescription(`✅ • ${tr('tr_ok')}\n🤖 • ${tr('tr_hint', { p: config.prefix })}`)
+    .setDescription(`{tik_emoji} • ${tr('tr_ok')}\n{bot_emoji} • ${tr('tr_hint', { p: config.prefix })}`)
     .addFields(
       { name: `🤖 • ${tr('lbl_sender')}`, value: `${message.author}`, inline: false },
       { name: `🪙 • ${tr('lbl_amount')}`, value: eko.sayi(miktar), inline: false },

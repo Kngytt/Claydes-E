@@ -46,7 +46,7 @@ function oyunEmbed(game, tr) {
   const sirada = game.oyuncular[game.sira];
   return new EmbedBuilder()
     .setColor('#6D5BD0')
-    .setTitle('🎮 Tic Tac Toe')
+    .setTitle('{oyun_emoji} Tic Tac Toe')
     .setDescription(
       tr('gen_xox_turn', { x: `${game.oyuncular.X}`, o: `${game.oyuncular.O}`, sirada: `${sirada}`, isaret: game.sira, bahis: eko.sayi(game.bahis), odul: eko.sayi(game.bahis * 2), not: tr('gen_xox_note') })
     );
@@ -97,7 +97,7 @@ module.exports.run = async (client, message, args, config) => {
 
     const embed = new EmbedBuilder()
       .setColor(kazanan ? '#22C55E' : '#F59E0B')
-      .setTitle('🎮 Tic Tac Toe')
+      .setTitle('{oyun_emoji} Tic Tac Toe')
       .setDescription(kazanan
         ? tr('gen_xox_win', { kazanan: `${kazanan}`, isaret: kazananIsaret }) + (game.bahis > 0 ? tr('gen_xox_prize', { odul: eko.sayi(game.bahis * 2) }) : '')
         : tr('gen_xox_draw', { sebep: sebep || tr('gen_xox_draw_default') }) + (game.bahis > 0 ? tr('gen_xox_refunded') : ''));

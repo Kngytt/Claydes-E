@@ -45,6 +45,6 @@ module.exports.run=async(client,message,args)=>{
     });
   }catch(error){
     console.error('[WASTED]',error);
-    return message.reply('❌ Wasted görseli oluşturulamadı. Biraz sonra tekrar dene.');
+    return message.reply('{carpi_emoji} Wasted görseli oluşturulamadı. Biraz sonra tekrar dene.');
   }
 };
