@@ -9,6 +9,8 @@
 //   3) "degistir" : botun mesajlarında (yazı ve embed) geçen normal emoji(ler). Boşlukla ayır.
 //      Dolu id varsa mesaj gönderilirken bu normal emojiler otomatik senin emojinle değişir.
 //      Aynı normal emoji iki satırda olmasın.
+//   3b) Komutlarda yazıya {isim_emoji} yazarak da kullanabilirsin:  'Günlük aldın, tebrikler {yildiz_emoji}'
+//      (satırın adı  yildiz  ise)  — emoji id'si değişirse sadece bu dosyada değiştirirsin.
 //   4) Yeni emoji eklemek için yeni bir satır ekle:   isim: { id: '<:...>', degistir: '🔥' },
 //      Kodda doğrudan kullanmak istersen:  const { emoji } = require('../../utils/emoji/emojiler');  emoji('isim', '🔥')
 //
@@ -33,6 +35,9 @@ const EMOJILER = {
   mesaj:      { id: '', degistir: '💬' },        // Mesaj / konuşma
   kalkan:     { id: '', degistir: '🛡️' },        // Koruma / yetki
   bot:        { id: '', degistir: '🤖' },        // Bot bilgisi
+
+  // ===== KENDİ EMOJİLERİM (yazıda {yildiz_emoji} diye kullan) =====
+  yildiz:     { id: '' },                        // Örnek: 'Günlük aldın, tebrikler {yildiz_emoji}'
 
   // ===== DURUM EMOJİLERİ =====
   online:     { id: '', degistir: '🟢' },        // Çevrimiçi / aktif
@@ -114,7 +119,18 @@ const degisimRegex = degisimHarita.size
   ? new RegExp([...degisimHarita.keys()].sort((a, b) => b.length - a.length).map(kacis).join('|'), 'g')
   : null;
 
-const yazi = (s) => (typeof s === 'string' && degisimRegex ? s.replace(degisimRegex, (m) => degisimHarita.get(m) || m) : s);
+// {isim_emoji} yer tutucusu: yazıda {yildiz_emoji} yazılırsa listedeki "yildiz" emojisi gelir.
+// Emoji tanımlı değilse "degistir" alanındaki ilk normal emoji, o da yoksa boş görünür.
+const yerTutucu = (m, ad) => {
+  const e = EMOJILER[ad];
+  if (!e) return m; // listede yoksa yazıyı olduğu gibi bırak
+  return gecerliId(e.id) ? e.id.trim() : String(e.degistir || '').split(/\s+/)[0] || '';
+};
+const yazi = (s) => {
+  if (typeof s !== 'string') return s;
+  if (s.includes('_emoji}')) s = s.replace(/\{(\w+)_emoji\}/g, yerTutucu);
+  return degisimRegex ? s.replace(degisimRegex, (m) => degisimHarita.get(m) || m) : s;
+};
 function embedDegistir(e) {
   if (!e || typeof e !== 'object') return e;
   const y = { ...e };
@@ -137,7 +153,7 @@ function govdeDegistir(body) {
 // Açılışta bir kez çağrılır: giden mesajlardaki emojileri değiştiren yamayı kurar (internetten bir şey çekmez)
 function emojiYukle(client) {
   for (const ad of uyarilar) console.warn(`[EMOJİ] "${ad}" satırındaki id geçersiz (örnek: <:isim:123456789012345678>). Normal emoji kullanılacak.`);
-  if (degisimHarita.size && !client.rest.__emojiYama) {
+  if (!client.rest.__emojiYama) {
     client.rest.__emojiYama = true;
     const orijinal = client.rest.request.bind(client.rest);
     client.rest.request = (opts) => {
