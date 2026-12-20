@@ -87,8 +87,8 @@ for (const dosya of eventDosyalari) {
 client.once(Events.ClientReady, () => {
   console.log(`[BOT] ${client.user.tag} olarak giriş yapıldı! (Events Sistemi Aktif)`);
 
-  // Emoji sunucusundaki emojileri hazırla (config.json -> emojiSunucuId)
-  require('./utils/core/emojiler').emojiYukle(client, config).catch((err) => console.error('[EMOJİ] Hata:', err.message));
+  // Emoji ayarları (elle düzenlenen utils/emoji/emojiler.js)
+  try { require('./utils/core/emojiler').emojiYukle(client); } catch (err) { console.error('[EMOJİ] Hata:', err.message); }
 
   let sira = 0;
   const durumGuncelle = () => {

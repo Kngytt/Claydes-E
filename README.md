@@ -36,12 +36,10 @@ Güncelleme yaparken botu durdur, dosyaları yükle ve `.env`, `config.json` dos
 - Eski veritabanındaki kullanılmayan alanlar otomatik silinmez; yeni kod bunları kullanmaz.
 
 ## Emoji sistemi
-Emojiler `utils/emoji/applicationEmojiManifest.json` listesinden gelir (alias → emoji). Micup'ta uygulama emojisi olmadığı için emojiler bir **emoji sunucusuna** yüklenir:
+Emojiler **elle** eklenir, sunucudan hiçbir şey çekilmez. `utils/emoji/emojiler.js` dosyasını aç, istediğin satırın `id: ''` kısmına emojini yaz:
 
-1. Botu bir sunucuya ekle ve ona **İfadeleri yönet** izni ver.
-2. `config.json` içine sunucu ID'sini yaz: `"emojiSunucuId": "123..."`.
-3. Bot açılırken eksik emojileri kendisi yükler (sunucu başına en fazla 50 emoji; sunucu boş/yeni olmalı).
-4. Hangi normal emoji hangi emojiyle değişecek: `utils/emoji/emojiListesi.js` (`'✅': 'tik'` gibi). Oraya satır ekleyerek yenisini ekleyebilirsin.
-5. Kendi emojini vermek istersen: `"emojiler": { "coin": "<:para:123456789012345678>" }`.
+```js
+tik: { id: '<:yildiz_2:1579605407595757573>', degistir: '✅' },
+```
 
-`emojiSunucuId` boşsa varsayılan (unicode) emojiler kullanılır.
+`id` boşsa normal emoji kullanılır. `degistir` yazan normal emojiler, botun mesajlarında (yazı ve embed) otomatik olarak senin emojinle değişir. Yeni satır ekleyerek yeni emoji de tanımlayabilirsin.

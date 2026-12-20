@@ -1,0 +1,154 @@
+// ==========================================================
+// EMOJİ DOSYASI — emojileri BURAYA kendin ekle (sunucudan hiçbir şey çekilmez)
+// ==========================================================
+// Nasıl kullanılır?
+//   1) Aşağıdaki listede istediğin satırdaki  id: ''  kısmına emojini yapıştır.
+//      Örnek:   tik: { id: '<:yildiz_2:1579605407595757573>', degistir: '✅' },
+//      Hareketli emoji:  '<a:isim:123456789012345678>'
+//   2) id boş ('') bırakılırsa o emoji için normal (unicode) emoji kullanılır.
+//   3) "degistir" : botun mesajlarında (yazı ve embed) geçen normal emoji(ler). Boşlukla ayır.
+//      Dolu id varsa mesaj gönderilirken bu normal emojiler otomatik senin emojinle değişir.
+//      Aynı normal emoji iki satırda olmasın.
+//   4) Yeni emoji eklemek için yeni bir satır ekle:   isim: { id: '<:...>', degistir: '🔥' },
+//      Kodda doğrudan kullanmak istersen:  const { emoji } = require('../../utils/emoji/emojiler');  emoji('isim', '🔥')
+//
+// Yanlış yazılmış id'ler (format <:isim:123> değilse) yok sayılır ve açılışta konsola uyarı yazılır.
+
+const EMOJILER = {
+  // ===== GENEL EMOJİLER (her komutta çıkar) =====
+  tik:        { id: '', degistir: '✅' },        // Başarılı işlem mesajları
+  carpi:      { id: '', degistir: '❌' },        // Hata / başarısız işlem mesajları
+  uyari:      { id: '', degistir: '⚠️ ⚠' },      // Uyarı mesajları
+  bilgi:      { id: '', degistir: 'ℹ️' },        // Bilgi mesajları
+  yukleniyor: { id: '', degistir: '⏳' },        // Bekleme süresi / yükleniyor
+  konfeti:    { id: '', degistir: '🎉' },        // Kutlama, ödül, promo
+  kapat:      { id: '', degistir: '✖️' },        // Kapat düğmesi / mesajı
+  soru:       { id: '', degistir: '❓' },        // Bilinmeyen / soru işareti
+  arti:       { id: '', degistir: '➕' },        // Ekleme
+  cop:        { id: '', degistir: '🗑️' },        // Silme
+  link:       { id: '', degistir: '🔗' },        // Bağlantı
+  ara:        { id: '', degistir: '🔍 🔎' },     // Arama
+  ev:         { id: '', degistir: '🏠' },        // Ana sayfa
+  pin:        { id: '', degistir: '📍 📌' },     // Sabitleme / konum
+  mesaj:      { id: '', degistir: '💬' },        // Mesaj / konuşma
+  kalkan:     { id: '', degistir: '🛡️' },        // Koruma / yetki
+  bot:        { id: '', degistir: '🤖' },        // Bot bilgisi
+
+  // ===== DURUM EMOJİLERİ =====
+  online:     { id: '', degistir: '🟢' },        // Çevrimiçi / aktif
+  dnd:        { id: '', degistir: '🔴' },        // Rahatsız etmeyin / kapalı
+
+  // ===== EKONOMİ EMOJİLERİ =====
+  coin:       { id: '', degistir: '🪙 💰' },     // Coin / para (bakiye, ödül, market fiyatları)
+  market:     { id: '', degistir: '🏪' },        // Market
+  elmas:      { id: '', degistir: '💎' },        // Elmas / premium eşya
+  odul:       { id: '', degistir: '🎁' },        // Günlük ödül, hediye
+  saat:       { id: '', degistir: '⏰ ⏱️' },      // Süre / zamanlayıcı
+  istatistik: { id: '', degistir: '📊' },        // İstatistikler
+  grafik:     { id: '', degistir: '📈' },        // Yükseliş / grafik
+  uye:        { id: '', degistir: '👥' },        // Üyeler
+  tac:        { id: '', degistir: '👑' },        // Premium / sıralama birincisi
+  kalp:       { id: '', degistir: '❤️ 💖' },     // Popülerlik / sevgi
+  ban:        { id: '', degistir: '🔨' },        // Ban / moderasyon
+
+  // ===== BLACKJACK EMOJİLERİ (düğmelerde kullanılır, "degistir" gerekmez) =====
+  bjKartCek:  { id: '' },                        // Kart çek düğmesi (normal: ✊)
+  bjDur:      { id: '' },                        // Dur düğmesi (normal: ✋)
+
+  // ===== RULET EMOJİLERİ =====
+  tabanca:          { id: '' },                  // Tabanca (normal: 🔫)
+  rulet_guvenli:    { id: '' },                  // Güvenli yuva (normal: ✅)
+  rulet_bilinmeyen: { id: '' },                  // Henüz açılmamış yuva (normal: ❓)
+  rulet_mermi:      { id: '' },                  // Mermi çıktı (normal: 💥)
+
+  // ===== TAŞ KAĞIT MAKAS EMOJİLERİ =====
+  tas:        { id: '' },                        // Taş (normal: 🪨)
+  kagit:      { id: '' },                        // Kağıt (normal: 📄)
+  makas:      { id: '' },                        // Makas (normal: ✂️)
+};
+
+// Normal (varsayılan) emojiler — id boşsa bunlar kullanılır. Dokunmana gerek yok.
+const E = {
+  coin: '🪙', market: '🏪', kapat: '✖️', link: '🔗', parti: '🎉',
+  bjKartCek: '✊', bjDur: '✋',
+  tabanca: '🔫', rulet_guvenli: '✅', rulet_bilinmeyen: '❓', rulet_mermi: '💥',
+  tas: '🪨', kagit: '📄', makas: '✂️',
+};
+// E anahtarı -> yukarıdaki listede hangi satıra bakacak
+const ESLEME = { parti: 'konfeti' };
+
+// Blackjack kartları için özel emoji (isteğe bağlı). Örnek: { '7♣': '<:7c:123>', 'A♠': '<:as:456>', gizli: '<:arka:789>' }
+// Boş bırakırsan kartlar `7♣` biçiminde yazı olarak gösterilir.
+const KART_EMOJI = {};
+
+// Market menüsünün üstünde görünecek banner görseli (boş bırakırsan görsel olmaz)
+const MARKET_GORSEL = '';
+
+// ==========================================================
+// Aşağısı sistemin kendisi — dokunmana gerek yok
+// ==========================================================
+const GECERLI = /^<a?:\w{2,32}:\d{15,25}>$/;
+const gecerliId = (v) => typeof v === 'string' && GECERLI.test(v.trim());
+
+function emoji(ad, yedek = '') {
+  const e = EMOJILER[ad];
+  return e && gecerliId(e.id) ? e.id.trim() : yedek;
+}
+
+// E'yi doldur
+for (const k of Object.keys(E)) {
+  const v = emoji(ESLEME[k] || k, '');
+  if (v) E[k] = v;
+}
+
+// Mesajlardaki normal emojiyi özel emojiyle değiştirme tablosu
+const degisimHarita = new Map();
+const uyarilar = [];
+for (const [ad, e] of Object.entries(EMOJILER)) {
+  if (!e.id) continue;
+  if (!gecerliId(e.id)) { uyarilar.push(ad); continue; }
+  for (const u of String(e.degistir || '').split(/\s+/).filter(Boolean)) if (!degisimHarita.has(u)) degisimHarita.set(u, e.id.trim());
+}
+const kacis = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const degisimRegex = degisimHarita.size
+  ? new RegExp([...degisimHarita.keys()].sort((a, b) => b.length - a.length).map(kacis).join('|'), 'g')
+  : null;
+
+const yazi = (s) => (typeof s === 'string' && degisimRegex ? s.replace(degisimRegex, (m) => degisimHarita.get(m) || m) : s);
+function embedDegistir(e) {
+  if (!e || typeof e !== 'object') return e;
+  const y = { ...e };
+  if (y.title) y.title = yazi(y.title);
+  if (y.description) y.description = yazi(y.description);
+  if (y.footer && y.footer.text) y.footer = { ...y.footer, text: yazi(y.footer.text) };
+  if (y.author && y.author.name) y.author = { ...y.author, name: yazi(y.author.name) };
+  if (Array.isArray(y.fields)) y.fields = y.fields.map((f) => ({ ...f, name: yazi(f.name), value: yazi(f.value) }));
+  return y;
+}
+function govdeDegistir(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  const b = { ...body };
+  if (b.content) b.content = yazi(b.content);
+  if (Array.isArray(b.embeds)) b.embeds = b.embeds.map(embedDegistir);
+  if (b.data && typeof b.data === 'object') b.data = govdeDegistir(b.data); // interaction yanıtları
+  return b;
+}
+
+// Açılışta bir kez çağrılır: giden mesajlardaki emojileri değiştiren yamayı kurar (internetten bir şey çekmez)
+function emojiYukle(client) {
+  for (const ad of uyarilar) console.warn(`[EMOJİ] "${ad}" satırındaki id geçersiz (örnek: <:isim:123456789012345678>). Normal emoji kullanılacak.`);
+  if (degisimHarita.size && !client.rest.__emojiYama) {
+    client.rest.__emojiYama = true;
+    const orijinal = client.rest.request.bind(client.rest);
+    client.rest.request = (opts) => {
+      try {
+        if (opts && opts.body && /^\/(channels\/\d+\/messages|webhooks\/|interactions\/)/.test(opts.fullRoute || '')) opts = { ...opts, body: govdeDegistir(opts.body) };
+      } catch (e) { /* değiştirilemezse mesaj olduğu gibi gider */ }
+      return orijinal(opts);
+    };
+  }
+  const dolu = Object.values(EMOJILER).filter((e) => gecerliId(e.id)).length;
+  console.log(`[EMOJİ] ${dolu}/${Object.keys(EMOJILER).length} özel emoji tanımlı (utils/emoji/emojiler.js).`);
+}
+
+module.exports = { E, KART_EMOJI, MARKET_GORSEL, EMOJILER, emoji, emojiYukle, govdeDegistir };
