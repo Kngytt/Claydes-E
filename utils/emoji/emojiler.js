@@ -82,7 +82,7 @@ const ESLEME = { parti: 'konfeti' };
 const KART_EMOJI = {};
 
 // Market menüsünün üstünde görünecek banner görseli (boş bırakırsan görsel olmaz)
-const MARKET_GORSEL = '';
+const MARKET_GORSEL = 'https://i.imgur.com/QVkFrXC.jpg';
 
 // ==========================================================
 // Aşağısı sistemin kendisi — dokunmana gerek yok
