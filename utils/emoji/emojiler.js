@@ -106,8 +106,26 @@ const EMOJILER = {
   kovboy:       { id: '', degistir: '🤠' },     // Eğlence
   mezar:        { id: '', degistir: '🪦' },     // Ölüm / mezar
   not:          { id: '', degistir: '📝' },     // Not / log kaydı
+  rutbe_yeni:     { id: '', degistir: '🔰' },     // En düşük rütbe (Kullanıcısı)
+  kazma_tahta:    { id: '', degistir: '🪵' },     // Tahta kazma
+  kazma_tas:      { id: '', degistir: '🪨' },     // Taş kazma
+  kazma_demir:    { id: '', degistir: '⛓️' },    // Demir kazma
+  kazma_kromatik: { id: '', degistir: '🌈' },     // Kromatik kazma
+  gul:            { id: '', degistir: '🌹' },     // Gül hediyesi
+  tuy:            { id: '', degistir: '🪶' },     // Tüy hediyesi
+  parlak_yildiz:  { id: '', degistir: '🌟' },     // Genel kategori / parlak yıldız
+  balta:          { id: '', degistir: '🪓' },     // Maden kazma mesajı
+  pingpong:       { id: '', degistir: '🏓' },     // Ping komutu
+  mavi_kare:      { id: '', degistir: '🟦' },     // Rank çubuğu / süs
+  beyaz_nokta:    { id: '', degistir: '⚪' },     // Kurulu olmayan oyun durumu
+  kure:           { id: '', degistir: '🌐' },     // Dil seçimi
+  yukari:         { id: '', degistir: '⬆️' },    // Seviye yukarı oku
+  sasirmis:       { id: '', degistir: '😵' },     // Rulet: vuruldu tepkisi
+  havali:         { id: '', degistir: '😎' },     // Rulet: kazanma tepkisi
+  rahatlamis:     { id: '', degistir: '😅' },     // Rulet: son anda kurtuldu
+  notr:           { id: '', degistir: '😐' },     // Rulet: nötr tepki
 
-  // ===== BLACKJACK EMOJİLERİ (düğmelerde kullanılır, "degistir" gerekmez) =====
+  // ===== BLACKJACK EMOJİLERİ (DÜĞMELERDE kullanılır; Micup düğmede özel emojiyi göstermezse id boş kalsın) =====
   bjKartCek:  { id: '' },                        // Kart çek düğmesi (normal: ✊)
   bjDur:      { id: '' },                        // Dur düğmesi (normal: ✋)
 

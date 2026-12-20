@@ -11,7 +11,7 @@ const TR_VARSAYILAN = (k, v) => t('tr', k, v);
 // Emojileri buraya yaz (boş bırakırsan o satırda emoji görünmez).
 // Örnek: onay: '<:onay:123456789012345678>'   veya   onay: '✅'
 const EMOJI = {
-  onay: '',       // ✅  "Botunuz onay sırasına eklenmiştir" / "başarıyla onaylanmıştır" / "Tebrikler botunuz onaylandı"
+  onay: '',       // {tik_emoji}  "Botunuz onay sırasına eklenmiştir" / "başarıyla onaylanmıştır" / "Tebrikler botunuz onaylandı"
   bekle: '',      // "Şimdi yapmanız gereken sabırlı olup..."
   yetkili: '',    // "Onaylayan yetkili"
 };

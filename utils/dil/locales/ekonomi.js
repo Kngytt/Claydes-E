@@ -30,7 +30,7 @@ const P = {
 
   // ---- Liderlik ----
   ekn_lb_coin: ['{coin_emoji} En Zenginler', '{coin_emoji} Richest'],
-  ekn_lb_level: ['⬆️ En Yüksek Seviyeler', '⬆️ Highest Levels'],
+  ekn_lb_level: ['{yukari_emoji} En Yüksek Seviyeler', '{yukari_emoji} Highest Levels'],
   ekn_lb_pop: ['{kelebek_emoji} En Popülerler', '{kelebek_emoji} Most Popular'],
   ekn_lb_level_row: ['Seviye {n}', 'Level {n}'],
   ekn_lb_empty: ['{bos_kutu_emoji} Henüz sıralamada kimse yok.', '{bos_kutu_emoji} Nobody is on the leaderboard yet.'],

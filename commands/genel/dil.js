@@ -18,7 +18,7 @@ function panel(client, user, dil) {
   const tr = (k, v) => t(dil, k, v);
   const embed = new EmbedBuilder()
     .setColor('#5865F2')
-    .setTitle(`🌐 ${tr('lang_title', { bot: client.user.username })}`)
+    .setTitle(`{kure_emoji} ${tr('lang_title', { bot: client.user.username })}`)
     .setDescription(`${tr('lang_desc', { user: user.username, bot: client.user.username })}\n\n${tr('lang_current', { dil: `${DILLER[dil].emoji} ${DILLER[dil].ad}` })}`)
     .setFooter({ text: tr('lang_note') });
   return { embeds: [embed], components: [menu(tr, dil)] };

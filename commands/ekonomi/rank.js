@@ -8,7 +8,7 @@ module.exports.run = async (client, message, args, config) => {
   const k = await eko.hesapGetir(hedef.id);
   const gerekli = eko.xpGerekli(k.seviye);
   const doluluk = Math.min(10, Math.floor((k.xp / gerekli) * 10));
-  const cubuk = '🟦'.repeat(doluluk) + '⬛'.repeat(10 - doluluk);
+  const cubuk = '{mavi_kare_emoji}'.repeat(doluluk) + '⬛'.repeat(10 - doluluk);
   const rutbe = eko.rutbeBul(k.seviye);
 
   const embed = new EmbedBuilder()
