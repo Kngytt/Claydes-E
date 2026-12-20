@@ -2,7 +2,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('
 const eko = require('../../utils/ekonomi/ekonomi');
 const M = require('../../utils/oyun/oyunMantik');
 const { baslik, yazar } = require('../../utils/core/stil');
-const { E, KART_EMOJI } = require('../../utils/core/emojiler');
+const { E, B, KART_EMOJI } = require('../../utils/core/emojiler');
 const { hataEmbed, uyariEmbed } = require('../../utils/core/yardimci');
 
 // Blackjack: C!bj <bahis>   |  ✊ kart çek, ✋ dur. Blackjack 2.5x, kazanma 2x, beraberlik iade.
@@ -28,8 +28,8 @@ function panel({ client, tr, ad, oyuncu, dagitici, sonuc, mesaj, bakiye }) {
 }
 
 const butonlar = () => [new ActionRowBuilder().addComponents(
-  new ButtonBuilder().setCustomId('bj_cek').setEmoji(E.bjKartCek).setStyle(ButtonStyle.Secondary),
-  new ButtonBuilder().setCustomId('bj_dur').setEmoji(E.bjDur).setStyle(ButtonStyle.Secondary)
+  new ButtonBuilder().setCustomId('bj_cek').setEmoji(B.bjKartCek).setStyle(ButtonStyle.Secondary),
+  new ButtonBuilder().setCustomId('bj_dur').setEmoji(B.bjDur).setStyle(ButtonStyle.Secondary)
 )];
 
 module.exports.run = async (client, message, args, config) => {

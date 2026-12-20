@@ -125,28 +125,40 @@ const EMOJILER = {
   rahatlamis:     { id: '', degistir: '😅' },     // Rulet: son anda kurtuldu
   notr:           { id: '', degistir: '😐' },     // Rulet: nötr tepki
 
-  // ===== BLACKJACK EMOJİLERİ (DÜĞMELERDE kullanılır; Micup düğmede özel emojiyi göstermezse id boş kalsın) =====
-  bjKartCek:  { id: '' },                        // Kart çek düğmesi (normal: ✊)
-  bjDur:      { id: '' },                        // Dur düğmesi (normal: ✋)
-
-  // ===== RULET EMOJİLERİ =====
+  // ===== RULET EMOJİLERİ (mesajdaki) =====
   tabanca:          { id: '' },                  // Tabanca (normal: 🔫)
   rulet_guvenli:    { id: '' },                  // Güvenli yuva (normal: ✅)
   rulet_bilinmeyen: { id: '' },                  // Henüz açılmamış yuva (normal: ❓)
   rulet_mermi:      { id: '' },                  // Mermi çıktı (normal: 💥)
 
-  // ===== TAŞ KAĞIT MAKAS EMOJİLERİ =====
+  // ===== TAŞ KAĞIT MAKAS EMOJİLERİ (mesajdaki) =====
   tas:        { id: '' },                        // Taş (normal: 🪨)
   kagit:      { id: '' },                        // Kağıt (normal: 📄)
   makas:      { id: '' },                        // Makas (normal: ✂️)
+
+  // ===== BUTONLU EMOJİLER (sadece DÜĞMELERİN üstünde görünür; mesajdaki emojilerden ayrıdır) =====
+  // Micup düğmede özel emojiyi göstermezse buradaki id'leri boş bırak, normal emoji görünür.
+  buton_tabanca:   { id: '' },                   // Rulet "Devam" düğmesi (normal: 🔫)
+  buton_coin:      { id: '' },                   // Rulet "Çekil" düğmesi (normal: 🪙)
+  buton_bjKartCek: { id: '' },                   // Blackjack "Kart çek" düğmesi (normal: ✊)
+  buton_bjDur:     { id: '' },                   // Blackjack "Dur" düğmesi (normal: ✋)
+  buton_tas:       { id: '' },                   // Taş kağıt makas "Taş" düğmesi (normal: 🪨)
+  buton_kagit:     { id: '' },                   // Taş kağıt makas "Kağıt" düğmesi (normal: 📄)
+  buton_makas:     { id: '' },                   // Taş kağıt makas "Makas" düğmesi (normal: ✂️)
+  buton_kapat:     { id: '' },                   // Taş kağıt makas "Kapat" düğmesi (normal: ✖️)
+  buton_link:      { id: '' },                   // Oy ver (vote) bağlantı düğmesi (normal: 🔗)
 };
 
 // Normal (varsayılan) emojiler — id boşsa bunlar kullanılır. Dokunmana gerek yok.
 const E = {
-  coin: '🪙', market: '🏪', kapat: '✖️', link: '🔗', parti: '🎉',
-  bjKartCek: '✊', bjDur: '✋',
+  coin: '🪙', market: '🏪', parti: '🎉',
   tabanca: '🔫', rulet_guvenli: '✅', rulet_bilinmeyen: '❓', rulet_mermi: '💥',
   tas: '🪨', kagit: '📄', makas: '✂️',
+};
+// Düğmelerde kullanılan emojiler (mesajdaki E'den ayrı) — listedeki buton_* satırlarından dolanır
+const B = {
+  tabanca: '🔫', coin: '🪙', bjKartCek: '✊', bjDur: '✋',
+  tas: '🪨', kagit: '📄', makas: '✂️', kapat: '✖️', link: '🔗',
 };
 // E anahtarı -> yukarıdaki listede hangi satıra bakacak
 const ESLEME = { parti: 'konfeti' };
@@ -173,6 +185,11 @@ function emoji(ad, yedek = '') {
 for (const k of Object.keys(E)) {
   const v = emoji(ESLEME[k] || k, '');
   if (v) E[k] = v;
+}
+
+for (const k of Object.keys(B)) {
+  const v = emoji('buton_' + k, '');
+  if (v) B[k] = v;
 }
 
 // Mesajlardaki normal emojiyi özel emojiyle değiştirme tablosu
@@ -250,4 +267,4 @@ function emojiYukle(client) {
   console.log(`[EMOJİ] ${dolu}/${Object.keys(EMOJILER).length} özel emoji tanımlı (utils/emoji/emojiler.js).`);
 }
 
-module.exports = { E, KART_EMOJI, MARKET_GORSEL, EMOJILER, emoji, emojiYukle, govdeDegistir };
+module.exports = { E, B, KART_EMOJI, MARKET_GORSEL, EMOJILER, emoji, emojiYukle, govdeDegistir };

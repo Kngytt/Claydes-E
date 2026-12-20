@@ -2,7 +2,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('
 const eko = require('../../utils/ekonomi/ekonomi');
 const M = require('../../utils/oyun/oyunMantik');
 const { baslik, yazar } = require('../../utils/core/stil');
-const { E } = require('../../utils/core/emojiler');
+const { E, B } = require('../../utils/core/emojiler');
 const { hataEmbed, uyariEmbed } = require('../../utils/core/yardimci');
 
 // Rulet (rus ruleti): C!rulet [bahis]  |  "Devam et" tetiği çeker, "Çekil" parayı alır.
@@ -38,8 +38,8 @@ function panel({ client, tr, oyun, bahis, durum, mesaj }) {
 }
 
 const butonlar = (tr, oyun, kapali = false) => [new ActionRowBuilder().addComponents(
-  new ButtonBuilder().setCustomId('rl_devam').setLabel(tr('rl_go')).setEmoji(E.tabanca).setStyle(ButtonStyle.Primary).setDisabled(kapali),
-  new ButtonBuilder().setCustomId('rl_cekil').setLabel(tr('rl_out')).setEmoji(E.coin).setStyle(ButtonStyle.Secondary).setDisabled(kapali || oyun.cekilen === 0)
+  new ButtonBuilder().setCustomId('rl_devam').setLabel(tr('rl_go')).setEmoji(B.tabanca).setStyle(ButtonStyle.Primary).setDisabled(kapali),
+  new ButtonBuilder().setCustomId('rl_cekil').setLabel(tr('rl_out')).setEmoji(B.coin).setStyle(ButtonStyle.Secondary).setDisabled(kapali || oyun.cekilen === 0)
 )];
 
 module.exports.run = async (client, message, args, config) => {

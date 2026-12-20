@@ -1,10 +1,11 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const M = require('../../utils/oyun/oyunMantik');
 const { baslik, yazar } = require('../../utils/core/stil');
-const { E } = require('../../utils/core/emojiler');
+const { E, B } = require('../../utils/core/emojiler');
 
 // Taş, Kağıt, Makas: C!tkm  (bahissiz, bota karşı)
-const SECENEKLER = [E.tas, E.kagit, E.makas]; // 0 taş, 1 kağıt, 2 makas
+const SECENEKLER = [E.tas, E.kagit, E.makas]; // mesajlarda görünen (0 taş, 1 kağıt, 2 makas)
+const SECENEK_BUTON = [B.tas, B.kagit, B.makas]; // düğmelerdeki
 const SURE_MS = 30000;
 
 const RENK = { kazandi: '#2ECC71', kaybetti: '#E74C3C', berabere: '#FFFFFF' };
@@ -20,8 +21,8 @@ function panel({ client, tr, sen, bot, sonuc }) {
 }
 
 const butonlar = (kapali = false) => [new ActionRowBuilder().addComponents(
-  ...SECENEKLER.map((emoji, i) => new ButtonBuilder().setCustomId(`tkm_${i}`).setEmoji(emoji).setStyle(ButtonStyle.Primary).setDisabled(kapali)),
-  new ButtonBuilder().setCustomId('tkm_kapat').setEmoji(E.kapat).setStyle(ButtonStyle.Danger).setDisabled(kapali)
+  ...SECENEK_BUTON.map((emoji, i) => new ButtonBuilder().setCustomId(`tkm_${i}`).setEmoji(emoji).setStyle(ButtonStyle.Primary).setDisabled(kapali)),
+  new ButtonBuilder().setCustomId('tkm_kapat').setEmoji(B.kapat).setStyle(ButtonStyle.Danger).setDisabled(kapali)
 )];
 
 module.exports.run = async (client, message, args, config) => {
