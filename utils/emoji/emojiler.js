@@ -48,6 +48,7 @@ const EMOJILER = {
   market:     { id: '', degistir: '🏪' },        // Market
   elmas:      { id: '', degistir: '💎' },        // Elmas / premium eşya
   odul:       { id: '', degistir: '🎁' },        // Günlük ödül, hediye
+  seri_atesi: { id: '', normal: '🔥' },          // Günlük ödül serisi ({seri_atesi_emoji}) — günlük, bakiye ve profil kartında
   saat:       { id: '', degistir: '⏰ ⏱️' },      // Süre / zamanlayıcı
   istatistik: { id: '', degistir: '📊' },        // İstatistikler
   grafik:     { id: '', degistir: '📈' },        // Yükseliş / grafik

@@ -13,7 +13,7 @@ module.exports.run = async (client, message, args, config) => {
     Kullanici.countDocuments({ coin: { $gt: hesap.coin || 0 } }),
   ]);
   // Seri: son ödül 48 saatten eskiyse seri bozulmuştur
-  const seriGecerli = hesap.sonGunluk && Date.now() - new Date(hesap.sonGunluk).getTime() < 48 * 60 * 60 * 1000;
+  const seriGecerli = eko.seriGetir(hesap) > 0;
   const kart = await hesapKarti({
     sira: ustSeviye + 1,
     coinSira: ustCoin + 1,

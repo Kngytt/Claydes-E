@@ -34,6 +34,12 @@ const rastgele = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 const sayi = (n) => Number(n || 0).toLocaleString('tr-TR');
 const premiumMu = (k) => Boolean(k && k.premiumBitis && new Date(k.premiumBitis) > new Date());
 
+// Günlük ödül serisi: son ödül 48 saatten eskiyse seri bozulmuştur (0 döner)
+function seriGetir(hesap, simdi = Date.now()) {
+  if (!hesap || !hesap.sonGunluk) return 0;
+  return simdi - new Date(hesap.sonGunluk).getTime() < 2 * 24 * 60 * 60 * 1000 ? Number(hesap.seri) || 0 : 0;
+}
+
 function sureYaz(ms, dil = 'tr') {
   const sn = Math.max(0, Math.ceil(ms / 1000));
   const sa = Math.floor(sn / 3600), dk = Math.floor((sn % 3600) / 60), s = sn % 60;
@@ -157,5 +163,5 @@ function rozet(k, tr) {
 
 module.exports = {
   RUTBELER, KAZMALAR, urunAdi, rutbeAdi, rutbeBul, xpGerekli, seviyeOdulu, rutbeOdulu,
-  rastgele, sayi, premiumMu, sureYaz, miktarCoz, hesapGetir, coinDus, coinEkle, xpEkle, seviyeBildir, mesajXp, rozet,
+  rastgele, sayi, premiumMu, seriGetir, sureYaz, miktarCoz, hesapGetir, coinDus, coinEkle, xpEkle, seviyeBildir, mesajXp, rozet,
 };

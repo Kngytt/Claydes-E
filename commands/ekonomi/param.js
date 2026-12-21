@@ -13,6 +13,7 @@ module.exports.run = async (client, message, args, config) => {
   const dolu = Math.round((oran / 100) * cubukUzunlugu);
   const cubuk = '▰'.repeat(dolu) + '▱'.repeat(cubukUzunlugu - dolu);
   const premium = eko.premiumMu(hesap);
+  const seri = eko.seriGetir(hesap);
 
   const embed = new EmbedBuilder()
     .setColor('#5865F2')
@@ -27,8 +28,9 @@ module.exports.run = async (client, message, args, config) => {
     .addFields(
       { name: config.dil === 'en' ? 'Level' : 'Seviye', value: '**' + hesap.seviye + '**', inline: true },
       { name: config.dil === 'en' ? 'Popularity' : 'Popülerlik', value: '**' + eko.sayi(hesap.populerlik) + '** 🦋', inline: true },
+      { name: '{seri_atesi_emoji} ' + tr('lbl_streak'), value: seri > 0 ? '**' + tr('streak_days', { n: seri }) + '**' : tr('streak_none', { p: config.prefix }), inline: true },
+      { name: config.dil === 'en' ? 'Rank' : 'Rütbe', value: eko.rutbeAdi(eko.rutbeBul(hesap.seviye), client.user.username, config.dil), inline: true },
       { name: config.dil === 'en' ? 'Status' : 'Durum', value: premium ? '✨ Premium' : (config.dil === 'en' ? 'Standard' : 'Standart'), inline: true },
-      { name: config.dil === 'en' ? 'Rank' : 'Rütbe', value: eko.rutbeAdi(eko.rutbeBul(hesap.seviye), client.user.username, config.dil), inline: false },
       { name: config.dil === 'en' ? 'Experience' : 'Deneyim', value: cubuk + ' **' + oran + '%**\n' + eko.sayi(mevcutXp) + ' / ' + eko.sayi(gerekenXp) + ' XP', inline: false }
     )
     .setThumbnail(hedef.displayAvatarURL())
